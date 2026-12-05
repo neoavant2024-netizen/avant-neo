@@ -47,13 +47,13 @@ export default function Home() {
               <p className="font-mono text-sm tracking-[0.25em] text-[var(--color-cyan)]">
                 理念 / 利他利己
               </p>
-              <p className="mt-6 text-[clamp(1.7rem,3.6vw,2.7rem)] font-bold leading-[1.55]">
-                顧客や相手に利益を与えることで、
+              {/* スマホで語の途中で改行しないよう、区切りの位置（wbr）でだけ折り返す */}
+              <p className="mt-6 text-[clamp(1.7rem,3.6vw,2.7rem)] font-bold leading-[1.55] [word-break:keep-all]">
+                顧客に<wbr />利益を<wbr />得て<wbr />頂く<wbr />ことから、
                 <br />
                 <span className="text-gradient-sweep glow-gradient">
-                  自らも利益を得ていく
+                  弊社の<wbr />利益に<wbr />つながる
                 </span>
-                。
               </p>
               <p className="mx-auto mt-7 max-w-2xl text-base leading-[2] text-[var(--color-fg-muted)] sm:text-lg">
                 「利他」と「利己」は対立しない。相手の成功を第一に考え抜くことが、めぐりめぐって自社の成長につながる——その信念を、私たちは事業の根幹に置いています。
