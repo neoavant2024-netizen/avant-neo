@@ -7,7 +7,7 @@ export const contactAccessKey = "840cc863-849d-46a5-8be8-d1b1cae1802d";
 export const site = {
   name: "株式会社アヴァント",
   nameEn: "AVANT Inc.",
-  tagline: "テクノロジーの力で、ビジネスの可能性を再定義する。",
+  tagline: "テクノロジーの力でビジネスの可能性を再定義する",
   description:
     "生成AI活用支援・SNSマーケティング・WEB制作/DX化を通じて、企業の経営をアップデートするテクノロジー・イノベーション・カンパニー。",
   email: "info@avant-neo.jp",
@@ -62,7 +62,7 @@ export const pillars = [
   },
   {
     no: "03",
-    title: "実践知見を、戦略へ",
+    title: "実践知見を戦略へ",
     titleEn: "From practice to strategy",
     desc: "成果につながるコーポレート／ECサイトの企画・制作、オウンドメディア運用。自社運営で培った『リアルな』ノウハウを還元し、机上の空論ではない戦略を提供します。",
     tags: ["WEB制作", "ECサイト", "オウンドメディア"],

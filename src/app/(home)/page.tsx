@@ -104,9 +104,9 @@ export default function Home() {
           <div className="wrap hero-inner">
             <p className="eyebrow" data-reveal data-scramble>AVANT Inc. — Technology Innovation Company</p>
             <h1 className="headline" data-reveal>
-              <span className="ln"><span style={d(0)}><b className="grad">テクノロジー</b>の力で、</span></span>
+              <span className="ln"><span style={d(0)}><b className="grad">テクノロジー</b>の力で</span></span>
               <span className="ln"><span style={d(1)}>ビジネスの<wbr />可能性を</span></span>
-              <span className="ln"><span style={d(2)}><b className="grad">再定義する。</b></span></span>
+              <span className="ln"><span style={d(2)}><b className="grad">再定義する</b></span></span>
             </h1>
             <p className="lead fade" data-reveal style={d(3)}>{site.description}</p>
             <div className="actions fade" data-reveal style={d(4)}>
@@ -129,7 +129,7 @@ export default function Home() {
               <p className="eyebrow" data-reveal data-scramble>02 — PHILOSOPHY</p>
               <h2 className="headline h2" data-reveal>
                 <span className="ln"><span style={d(0)}>AIという<wbr />新たな知性を</span></span>
-                <span className="ln"><span style={d(1)}><b className="grad">業務プロセス</b>に<wbr />実装する。</span></span>
+                <span className="ln"><span style={d(1)}><b className="grad">業務プロセス</b>に<wbr />実装する</span></span>
               </h2>
               <p className="body fade" data-reveal style={d(2)}>
                 机上の空論ではなく、市場で得た実践知から戦略を描きます。<br />
@@ -147,8 +147,8 @@ export default function Home() {
             <div className="col">
               <p className="eyebrow" data-reveal data-scramble>03 — VISION</p>
               <h2 className="headline h2" data-reveal>
-                <span className="ln"><span style={d(0)}>人と事業を、</span></span>
-                <span className="ln"><span style={d(1)}><b className="grad">テクノロジーで前へ。</b></span></span>
+                <span className="ln"><span style={d(0)}>人と事業を</span></span>
+                <span className="ln"><span style={d(1)}><b className="grad">テクノロジーで前へ</b></span></span>
               </h2>
               <p className="body fade" data-reveal style={d(2)}>
                 AIは目的ではなく、人の可能性を引き出す手段です。<br />
@@ -193,7 +193,7 @@ export default function Home() {
             <div className="col">
               <p className="eyebrow" data-reveal data-scramble>04 — APPROACH</p>
               <h2 className="headline h2" data-reveal>
-                <span className="ln"><span style={d(0)}>3つの軸で、<wbr /><b className="grad">経営</b>を前へ。</span></span>
+                <span className="ln"><span style={d(0)}>3つの軸で<wbr /><b className="grad">経営</b>を前へ</span></span>
               </h2>
               <p className="body fade" data-reveal style={d(1)}>
                 テクノロジー・マーケティング・実践知見。<br />
@@ -233,8 +233,8 @@ export default function Home() {
             <div className="col">
               <p className="eyebrow" data-reveal data-scramble>05 — WHO WE ARE</p>
               <h2 className="headline h2" data-reveal>
-                <span className="ln"><span style={d(0)}>私たちは、<wbr />自ら市場に立つ</span></span>
-                <span className="ln"><span style={d(1)}><b className="grad">プレイヤーである。</b></span></span>
+                <span className="ln"><span style={d(0)}>私たちは<wbr />自ら市場に立つ</span></span>
+                <span className="ln"><span style={d(1)}><b className="grad">プレイヤーである</b></span></span>
               </h2>
               <p className="body strong fade" data-reveal style={d(2)}>机上の理論ではなく、現場で確かめた事実だけを、戦略に変える。</p>
               <p className="body fade" data-reveal style={d(3)}>評論家ではない。自らリスクを取り、事業を張る当事者だからこそ届けられる「生きた知見」があります。成功も失敗も、すべては市場で得た一次情報です。</p>
@@ -307,7 +307,7 @@ export default function Home() {
             <p className="eyebrow center" data-reveal data-scramble>08 — CONTACT</p>
             <h2 className="cta-title" data-reveal>
               <span className="ln"><span style={d(0)}>次の一手を</span></span>
-              <span className="ln"><span style={d(1)}><b className="grad">共に。</b></span></span>
+              <span className="ln"><span style={d(1)}><b className="grad">共に</b></span></span>
             </h2>
             <p className="body center fade" data-reveal style={d(2)}>
               生成AI・マーケティング・WEB戦略のご相談はお気軽に。<br />

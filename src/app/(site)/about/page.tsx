@@ -40,7 +40,7 @@ export default function AboutPage() {
     <>
       <PageHeader
         eyebrow="ABOUT"
-        title="知性を実装する会社。"
+        title="知性を実装する会社"
         lead="私たちは、AIという新たな知性を業務プロセスに実装し、マーケティング戦略を最適化するテクノロジー・イノベーション・カンパニーです。"
         largeLead
       />
@@ -57,19 +57,20 @@ export default function AboutPage() {
             <span className="eyebrow">VISION</span>
           </Reveal>
           <Reveal delay={0.08} y={20}>
-            <h2 className="mt-10 text-[clamp(1.55rem,3.3vw,2.5rem)] font-bold leading-[1.5] tracking-tight">
+            <h2 className="mt-10 text-[clamp(1.55rem,3.3vw,2.5rem)] font-bold leading-[1.5] tracking-tight [word-break:keep-all]">
               <span className="sm:whitespace-nowrap">
                 <span className="text-gradient-sweep glow-gradient">
                   テクノロジー
                 </span>
-                で経営OSをアップデートし、
+                で<wbr />経営OSを<wbr />アップデートし
               </span>
-              <br className="hidden sm:block" />
+              {/* 読点を置かないので、スマホでもここで改行して 2 つの文を分ける */}
+              <br />
               <span className="sm:whitespace-nowrap">
                 <span className="text-gradient-sweep glow-gradient">
                   データとクリエイティブ
                 </span>
-                で顧客との絆をデザインする。
+                で<wbr />顧客との絆を<wbr />デザインする
               </span>
             </h2>
           </Reveal>

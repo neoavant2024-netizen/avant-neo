@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   title: "サービス",
   description:
     "生成AI活用支援、SNS／インフルエンサーマーケティング、WEB制作・DX化支援。" +
-    site.name + "が提供する3つのサービス領域。",
+    site.name + `が提供する${services.length}つのサービス領域。`,
 };
 
 export default function ServicesPage() {
@@ -17,7 +17,7 @@ export default function ServicesPage() {
     <>
       <PageHeader
         eyebrow="SERVICES"
-        title="事業を前に進める、3つのサービス。"
+        title={`事業を前に進める\n${services.length}つのサービス`}
         lead="生成AIの実装からマーケティング、WEB戦略まで。自社運営で培った実践知をもとに、成果から逆算したソリューションを提供します。"
       />
 
@@ -84,7 +84,7 @@ export default function ServicesPage() {
             <h2 className="text-[clamp(1.8rem,4vw,2.8rem)] font-bold tracking-tight">
               まずはお気軽に
               <span className="text-gradient-sweep glow-gradient">ご相談</span>
-              ください。
+              ください
             </h2>
             <Link
               href="/contact"

@@ -55,8 +55,12 @@ export default function SplitText({
   const units = per === "char" ? Array.from(text) : text.split(" ");
 
   return (
-    <span ref={ref} className={`split ${on ? "in" : ""} ${className ?? ""}`} aria-label={text}>
-      {units.map((u, i) => (
+    <span ref={ref} className={`split ${on ? "in" : ""} ${className ?? ""}`} aria-label={text.replace(/\n/g, "")}>
+      {units.map((u, i) =>
+        // 改行文字の位置では、スマホの幅のときだけ改行する（見出しを言葉の切れ目で折り返すため）
+        u === "\n" ? (
+          <br key={i} className="sm:hidden" />
+        ) : (
         <span
           key={i}
           aria-hidden
@@ -66,7 +70,8 @@ export default function SplitText({
           {u === " " ? NBSP : u}
           {per === "word" && i < units.length - 1 ? NBSP : ""}
         </span>
-      ))}
+        )
+      )}
     </span>
   );
 }
