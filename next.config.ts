@@ -7,6 +7,8 @@ const nextConfig: NextConfig = {
   trailingSlash: true,
   // 静的書き出しでは next/image の最適化サーバーが無いため無効化
   images: { unoptimized: true },
+  // トップページとほかのページで外枠（root layout）を分けているため、共通の 404 ページを global-not-found で作る
+  experimental: { globalNotFound: true },
 };
 
 export default nextConfig;
