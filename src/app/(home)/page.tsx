@@ -29,6 +29,10 @@ export default function Home() {
   return (
     <>
       <div id="gl-wrap" aria-hidden="true" />
+      {/* ファーストビューの映像（スクロールすると溶けて 3D に替わる。映像のファイルはスクリプトが画面の向きで選ぶ） */}
+      <div id="hero-film" aria-hidden="true">
+        <video muted playsInline loop preload="none" disablePictureInPicture />
+      </div>
       <div className="guides" aria-hidden="true">
         <div className="wrap">
           <i /><i /><i /><i /><i /><i /><i />
@@ -82,7 +86,7 @@ export default function Home() {
       </div>
       <aside className="sys-panel" aria-live="polite">
         <p className="sys-title">このサイトの仕組み</p>
-        <p className="sys-lead">背景の立体は、画像や動画ではありません。いまこの画面で、あなたのパソコンの GPU が 1 秒間に何十回も計算して描いています。</p>
+        <p className="sys-lead">最初の画面の映像は、生成AIで制作したものです。スクロールすると現れる背景の立体は、画像や動画ではありません。いまこの画面で、あなたのパソコンの GPU が 1 秒間に何十回も計算して描いています。</p>
         <dl>
           <dt>描画の方式</dt><dd data-s="api">—</dd>
           <dt>描く場所</dt><dd data-s="thread">—</dd>
@@ -99,7 +103,7 @@ export default function Home() {
       </aside>
 
       <main id="top">
-        {/* ① ヒーロー（神経網） */}
+        {/* ① ヒーロー（映像。スクロールで 3D の神経網へ替わる） */}
         <section className="sec hero" data-stage="a" data-x="0.21" data-xm="0" data-ym="-0.27" data-open="0,0.15" data-dim="1" data-dimm="0.9" data-zoom="0.92" data-zoomm="2.3" data-name="HOME">
           <div className="wrap hero-inner">
             <p className="eyebrow" data-reveal data-scramble>AVANT Inc. — Technology Innovation Company</p>
@@ -115,8 +119,8 @@ export default function Home() {
             </div>
           </div>
           <div className="hero-tags" aria-hidden="true">
-            <span className="tag t1" data-reveal style={d(5)}><i />NEURAL CORE<em>730 ノード</em></span>
-            <span className="tag t2" data-reveal style={d(6)}><i />SIGNAL<em>信号が線を走る</em></span>
+            <span className="tag t1" data-reveal style={d(5)}><i /><span data-film-label>SEMICONDUCTOR</span><em data-film-sub>計算の力</em></span>
+            <span className="tag t2" data-reveal style={d(6)}><i />SCENE<em data-film-no>01 / 06</em></span>
           </div>
           <div className="scroll-cue" aria-hidden="true"><span>SCROLL</span><i /></div>
         </section>

@@ -120,6 +120,55 @@ export function start() {
   const fast = hasFastGL();
   if (!fast) body.classList.add("still");
 
+  // ---------- ファーストビューの映像 ----------
+  // 縦長の画面はスマホ用（場面ごとに主役の位置で切り出したもの）、横長はパソコン用。
+  // 動きを減らす設定・データ節約の設定のときは読み込まず、最初のコマ（背景の静止画）だけを見せる。
+  const film = $("#hero-film");
+  const video = $("video", film);
+  const filmTags = $(".hero-tags");
+  const filmLabel = $("[data-film-label]");
+  const filmSub = $("[data-film-sub]");
+  const filmNo = $("[data-film-no]");
+  const useFilm = !reduce && navigator.connection?.saveData !== true;
+  const filmSrc = () => (innerWidth < innerHeight ? "/home/hero-sp.mp4" : "/home/hero-pc.mp4");
+  let filmStarted = false; // 読み込みの幕が上がったら再生を始める
+  let filmVisible = true;
+  let filmOpacity = -1; // 最初のコマで必ず反映させるため、ありえない値から始める
+  const playFilm = () => {
+    if (!useFilm || !filmStarted || !filmVisible || !video.paused) return;
+    video.play().catch(() => {}); // 省電力の設定などで自動再生できないときは、最初のコマのまま
+  };
+  if (useFilm) {
+    video.src = filmSrc();
+    video.preload = "auto";
+    video.load();
+    on(video, "playing", () => film.classList.add("playing"));
+  }
+  // 右上の表示を、映っている場面に合わせて替える
+  const SCENES = [
+    ["SEMICONDUCTOR", "計算の力"],
+    ["NEURAL NETWORK", "知性"],
+    ["SOFTWARE", "つくる"],
+    ["FILM & VISUAL", "表現する"],
+    ["SMART CITY", "社会へ"],
+    ["GLOBAL NETWORK", "つながる"],
+  ];
+  const CUTS = [2.95, 6.25, 9.55, 12.85, 16.15, 19.45]; // 光の帯が画面の中ほどを通る時刻（秒）。最後は最初の場面へ戻る
+  let sceneShown = 0;
+  on(video, "timeupdate", () => {
+    let k = CUTS.findIndex((c) => video.currentTime < c);
+    if (k === -1) k = 0;
+    if (k === sceneShown) return;
+    sceneShown = k;
+    filmTags.classList.add("swap");
+    after(350, () => {
+      filmLabel.textContent = SCENES[k][0];
+      filmSub.textContent = SCENES[k][1];
+      filmNo.textContent = `${String(k + 1).padStart(2, "0")} / ${String(SCENES.length).padStart(2, "0")}`;
+      filmTags.classList.remove("swap");
+    });
+  });
+
   // ---------- 読み込み中の表示 ----------
   const pctEl = $("[data-pct]");
   const barEl = $("[data-bar]");
@@ -261,6 +310,8 @@ export function start() {
     $("#loader").classList.add("done");
     body.classList.remove("loading");
     introStart = performance.now();
+    filmStarted = true;
+    playFilm();
 
     // ---------- 滑らかなスクロール ----------
     lenis = reduce ? null : new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
@@ -428,8 +479,26 @@ export function start() {
     pointer.active = now - lastMove < 2500;
     pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * (1 - Math.exp(-dt * 4));
 
-    // --- 書く ---
-    gl?.frame(view, cover, pointer);
+    // --- ファーストビューの映像：1 画面ぶんスクロールするあいだに、少し寄りながら薄くなって 3D に替わる ---
+    const fk = clamp(scrollY / (vh * 0.85));
+    const fo = 1 - smooth(0.08, 1, fk);
+    if (fo !== filmOpacity) {
+      filmOpacity = fo;
+      film.style.opacity = fo.toFixed(3);
+      film.style.transform = `scale(${(1 + fk * 0.08).toFixed(4)})`;
+      body.classList.toggle("film", fo > 0.5);
+      const vis = fo > 0.002;
+      if (vis !== filmVisible) {
+        filmVisible = vis;
+        film.classList.toggle("gone", !vis);
+        if (vis) playFilm();
+        else video.pause();
+      }
+    }
+
+    // --- 書く（映像で 3D が完全に隠れている間は、登場の動きを終えたら描くのを休む） ---
+    const hidden3D = filmOpacity >= 0.999 && intro >= 1 && !body.classList.contains("sys");
+    if (!hidden3D) gl?.frame(view, cover, pointer);
 
     dot.style.transform = `translate(${mouse.x}px, ${mouse.y}px)`;
     ringPos.x += (mouse.x - ringPos.x) * (1 - Math.exp(-dt * 14));
@@ -465,7 +534,16 @@ export function start() {
   let rt = 0;
   on(window, "resize", () => {
     clearTimeout(rt);
-    rt = setTimeout(() => gl?.resize(innerWidth, innerHeight), 120);
+    rt = setTimeout(() => {
+      gl?.resize(innerWidth, innerHeight);
+      // 画面の向きが変わったら、合う方の映像に替える
+      if (useFilm && !video.currentSrc.endsWith(filmSrc())) {
+        film.classList.remove("playing");
+        video.src = filmSrc();
+        video.load();
+        if (filmStarted && filmVisible) video.play().catch(() => {});
+      }
+    }, 120);
   });
 
   // 片付け（ページを離れるとき・開発中の再実行のとき）
@@ -480,7 +558,13 @@ export function start() {
     lenis?.destroy();
     gl?.dispose();
     canvas.remove();
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    film.classList.remove("playing", "gone");
+    film.style.opacity = "";
+    film.style.transform = "";
     marquee.innerHTML = marqueeHTML;
-    body.classList.remove("loading", "still", "sys", "menu");
+    body.classList.remove("loading", "still", "sys", "menu", "film");
   };
 }

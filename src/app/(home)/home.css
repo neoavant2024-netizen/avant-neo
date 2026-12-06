@@ -35,6 +35,19 @@ body.still #gl-wrap { background: var(--bg) url(/home/still-pc.webp) 72% 50% / c
 body.still #gl { display: none; }
 body.still .hud-right { display: none; }
 @media (max-width: 900px) { body.still #gl-wrap { background-image: url(/home/still-sp.webp); background-position: 50% 0; } }
+/* ファーストビューの映像：3D の手前に重ね、スクロールで薄くして 3D に替える。最初のコマを背景に敷き、再生が始まったら映像を重ねる */
+#hero-film { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; background: var(--bg) url(/home/hero-pc-poster.webp) 50% 50% / cover no-repeat; transform-origin: 68% 50%; will-change: opacity, transform; }
+#hero-film video { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 0.9s var(--ease); }
+#hero-film.playing video { opacity: 1; }
+#hero-film.gone { visibility: hidden; }
+/* 見出しが読めるよう、左と上下を暗くする */
+#hero-film::after { content: ""; position: absolute; inset: 0; background:
+  linear-gradient(90deg, rgba(4, 5, 11, 0.9) 0%, rgba(4, 5, 11, 0.66) 32%, rgba(4, 5, 11, 0.16) 60%, rgba(4, 5, 11, 0) 76%),
+  linear-gradient(0deg, var(--bg) 0%, rgba(4, 5, 11, 0) 24%),
+  linear-gradient(180deg, rgba(4, 5, 11, 0.6) 0%, rgba(4, 5, 11, 0) 20%); }
+@media (max-aspect-ratio: 1/1) { #hero-film { background-image: url(/home/hero-sp-poster.webp); transform-origin: 50% 40%; } }
+@media (max-width: 900px) { #hero-film::after { background:
+  linear-gradient(0deg, rgba(4, 5, 11, 0.95) 0%, rgba(4, 5, 11, 0.72) 40%, rgba(4, 5, 11, 0.12) 72%, rgba(4, 5, 11, 0.45) 100%); } }
 main, .site-footer { position: relative; z-index: 2; }
 main { overflow-x: clip; }
 .wrap { position: relative; max-width: 1360px; margin: 0 auto; padding: 0 var(--pad); }
@@ -115,6 +128,9 @@ body.menu .menu-btn i:last-child { transform: translateY(-4px) rotate(-45deg); }
 .hud { position: fixed; z-index: 35; bottom: 30px; display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; color: var(--muted); }
 .hud-left { left: calc(var(--pad) * 0.6 + 14px); }
 .hud-right { right: calc(var(--pad) * 0.6 + 14px); }
+/* 映像が出ている間は、3D の場面名を消す */
+.hud-stage, .hud-text { transition: opacity 0.5s var(--ease); }
+body.film .hud-stage, body.film .hud-text { opacity: 0; }
 .hud-no { color: var(--fg); font-size: 13px; }
 .hud-sep { color: var(--dim); }
 .hud-name { min-width: 9em; }
@@ -175,6 +191,8 @@ li[data-reveal].in, .tag[data-reveal].in, .rinen-box[data-reveal].in { opacity: 
 .hero-tags .tag { position: absolute; display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.2em; color: var(--fg); }
 .hero-tags .tag i { width: 7px; height: 7px; border: 1px solid var(--cyan); transform: rotate(45deg); box-shadow: 0 0 10px var(--cyan); }
 .hero-tags .tag em { font-style: normal; color: var(--muted); letter-spacing: 0.08em; font-family: var(--sans); }
+.hero-tags [data-film-label], .hero-tags [data-film-sub], .hero-tags [data-film-no] { transition: opacity 0.35s var(--ease); }
+.hero-tags.swap [data-film-label], .hero-tags.swap [data-film-sub], .hero-tags.swap [data-film-no] { opacity: 0; }
 .hero-tags .tag::after { content: ""; position: absolute; top: 50%; height: 1px; width: 70px; background: linear-gradient(90deg, var(--cyan), transparent); }
 .hero-tags .t1 { right: 12%; top: 24%; }
 .hero-tags .t1::after { right: 100%; margin-right: 10px; transform: scaleX(-1); }
