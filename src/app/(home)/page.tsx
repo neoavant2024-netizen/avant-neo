@@ -63,7 +63,7 @@ export default function Home() {
       <header className="site-header">
         <a href="#top" className="logo magnetic" data-link aria-label={`${site.name} トップへ`}>
           <Mark />
-          <span>AVANT</span>
+          <span className="jp">株式会社アヴァント</span>
         </a>
         <nav className="nav" aria-label="メインメニュー">
           <a href="#top" data-link><small>HOME</small>ホーム</a>
@@ -130,7 +130,6 @@ export default function Home() {
           <p className="ghost" aria-hidden="true">PHILOSOPHY</p>
           <div className="wrap">
             <div className="col">
-              <p className="eyebrow" data-reveal data-scramble>02 — PHILOSOPHY</p>
               <h2 className="headline h2" data-reveal>
                 <span className="ln"><span style={d(0)}>AIという<wbr />新たな知性を</span></span>
                 <span className="ln"><span style={d(1)}><b className="grad">業務プロセス</b>に<wbr />実装する</span></span>
@@ -149,7 +148,6 @@ export default function Home() {
           <p className="ghost" aria-hidden="true">VISION</p>
           <div className="wrap">
             <div className="col">
-              <p className="eyebrow" data-reveal data-scramble>03 — VISION</p>
               <h2 className="headline h2" data-reveal>
                 <span className="ln"><span style={d(0)}>人と事業を</span></span>
                 <span className="ln"><span style={d(1)}><b className="grad">テクノロジーで前へ</b></span></span>
@@ -195,7 +193,6 @@ export default function Home() {
           <p className="ghost" aria-hidden="true">APPROACH</p>
           <div className="wrap">
             <div className="col">
-              <p className="eyebrow" data-reveal data-scramble>04 — APPROACH</p>
               <h2 className="headline h2" data-reveal>
                 <span className="ln"><span style={d(0)}>3つの軸で<wbr /><b className="grad">経営</b>を前へ</span></span>
               </h2>
@@ -208,7 +205,6 @@ export default function Home() {
                   <li key={p.no} data-reveal>
                     <span className="p-no">{p.no}</span>
                     <div>
-                      <p className="p-en">{p.titleEn}</p>
                       <h3>{p.title}</h3>
                       <p className="p-desc">{p.desc}</p>
                       <p className="tags">{p.tags.map((t) => <span key={t}>{t}</span>)}</p>
@@ -235,7 +231,6 @@ export default function Home() {
         <section className="sec who" id="who" data-stage="h" data-x="0.24" data-xm="0" data-open="0,1" data-dim="0.95" data-dimm="0.5" data-zoom="1.08" data-zoomm="1.35" data-name="WHO WE ARE">
           <div className="wrap">
             <div className="col">
-              <p className="eyebrow" data-reveal data-scramble>05 — WHO WE ARE</p>
               <h2 className="headline h2" data-reveal>
                 <span className="ln"><span style={d(0)}>私たちは<wbr />自ら市場に立つ</span></span>
                 <span className="ln"><span style={d(1)}><b className="grad">プレイヤーである</b></span></span>
@@ -256,7 +251,6 @@ export default function Home() {
           <p className="ghost" aria-hidden="true">SERVICES</p>
           <div className="wrap">
             <div className="col">
-              <p className="eyebrow" data-reveal data-scramble>06 — SERVICES</p>
               <div className="head-row">
                 <h2 className="headline h2" data-reveal><span className="ln"><span style={d(0)}>提供するサービス</span></span></h2>
                 <a href="/services/" className="more">すべて見る<i>→</i></a>
@@ -285,7 +279,6 @@ export default function Home() {
         {/* ⑩ NEWS */}
         <section className="sec news" id="news" data-stage="c" data-x="0.3" data-xm="0" data-open="1,1" data-dim="0.3" data-dimm="0.22" data-zoom="1.1" data-zoomm="1.5" data-name="NEWS">
           <div className="wrap">
-            <p className="eyebrow" data-reveal data-scramble>07 — NEWS</p>
             <div className="head-row">
               <h2 className="headline h2 sm" data-reveal><span className="ln"><span style={d(0)}>お知らせ</span></span></h2>
               <a href="/news/" className="more">一覧へ<i>→</i></a>
@@ -308,7 +301,6 @@ export default function Home() {
         {/* ⑪ CTA（神経網が下から昇る） */}
         <section className="sec cta" id="cta" data-stage="a" data-x="0" data-xm="0" data-y="0.46" data-ym="0.4" data-open="0.75,0.45" data-dim="0.85" data-dimm="0.6" data-zoom="0.6" data-zoomm="0.85" data-name="CONTACT">
           <div className="wrap center">
-            <p className="eyebrow center" data-reveal data-scramble>08 — CONTACT</p>
             <h2 className="cta-title" data-reveal>
               <span className="ln"><span style={d(0)}>次の一手を</span></span>
               <span className="ln"><span style={d(1)}><b className="grad">共に</b></span></span>

@@ -236,7 +236,7 @@ export function createRobot(opts = {}) {
 
   // ---- 動き ----
   // 状態は外から渡す（向き・歩いた距離・身ぶりの強さ）。ここでは急に変わらないよう滑らかにして角度にする
-  const sm = { walk: 0, wave: 0, present: 0, point: 0, jump: 0, look: 0, lookUp: 0, yaw: 0 };
+  const sm = { walk: 0, stride: 1, wave: 0, present: 0, point: 0, look: 0, lookUp: 0, yaw: 0 };
   let phase = 0;
   let lastDist = 0;
   let blinkAt = 2 + Math.random() * 3;
@@ -250,9 +250,11 @@ export function createRobot(opts = {}) {
    * @param {{ dist?: number, walk?: number, wave?: number, present?: number, point?: number, jump?: number, look?: number, lookUp?: number, yaw?: number, presentSide?: number }} st
    */
   function update(dt, t, st) {
-    // 進んだ距離から脚の動きを決める（滑らない）
+    // 進んだ距離から脚の動きを決める（滑らない）。stride が大きいと小走り（歩幅が広く、脚を大きく振る）
+    sm.stride += ((st.stride ?? 1) - sm.stride) * E(6, dt);
+    const R = sm.stride - 1;
     const dist = st.dist ?? 0;
-    phase += (Math.abs(dist - lastDist) / STRIDE) * Math.PI * 2;
+    phase += (Math.abs(dist - lastDist) / (STRIDE * sm.stride)) * Math.PI * 2;
     lastDist = dist;
     for (const k of ["walk", "wave", "present", "point", "look", "lookUp"]) sm[k] += ((st[k] ?? 0) - sm[k]) * E(k === "walk" ? 8 : 5, dt);
     // 向き：最短の回り方で向きを変える
@@ -271,7 +273,7 @@ export function createRobot(opts = {}) {
     hips.rotation.y = w * 0.08 * s;
     hips.rotation.z = w * 0.03 * c + idle * 0.02 * Math.sin(t * 0.7);
     spine.rotation.y = -w * 0.12 * s;
-    spine.rotation.x = w * 0.05;
+    spine.rotation.x = w * (0.05 + 0.1 * R);
     spine.rotation.z = -hips.rotation.z * 0.8;
     chestMesh.scale.set(1 + idle * 0.012 * Math.sin(t * 1.6), 1, 1);
 
@@ -279,8 +281,8 @@ export function createRobot(opts = {}) {
     const legPose = (L, sgn) => {
       const ss = s * sgn;
       const cc = c * sgn;
-      L.hp.rotation.x = w * -0.36 * ss;
-      L.kn.rotation.x = w * (0.06 + 0.55 * Math.pow(Math.max(0, cc), 1.6)) + idle * 0.03;
+      L.hp.rotation.x = w * -(0.36 + 0.14 * R) * ss;
+      L.kn.rotation.x = w * (0.06 + (0.55 + 0.45 * R) * Math.pow(Math.max(0, cc), 1.6)) + idle * 0.03;
       L.an.rotation.x = -(L.hp.rotation.x + L.kn.rotation.x) * 0.85;
       L.hp.rotation.z = sgn * 0.025;
     };
@@ -309,8 +311,8 @@ export function createRobot(opts = {}) {
 
     // 腕：歩くと脚と反対に振る。そこに身ぶりを重ねる
     const armPose = (A, sgn) => {
-      A.sh.rotation.set(w * 0.34 * s * sgn, 0, A.side * (0.09 + idle * 0.01 * Math.sin(t * 1.6)));
-      A.el.rotation.set(-(0.18 + w * 0.18 + w * 0.1 * s * sgn), 0, 0);
+      A.sh.rotation.set(w * (0.34 + 0.2 * R) * s * sgn, 0, A.side * (0.09 + idle * 0.01 * Math.sin(t * 1.6)));
+      A.el.rotation.set(-(0.18 + w * (0.18 + 0.5 * R) + w * 0.1 * s * sgn), 0, 0);
       A.wr.rotation.set(0, 0, 0);
       for (const f of A.fingers) f.rotation.x = -0.25;
     };

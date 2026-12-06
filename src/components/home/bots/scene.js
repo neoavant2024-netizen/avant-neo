@@ -77,7 +77,7 @@ export async function createBots(canvas, opts) {
    * 1 コマ描く
    * @param {number} t 経過秒
    * @param {number} dt 前のコマからの秒
-   * @param {Array<null | { x: number, y: number, z?: number, h: number, dist?: number, walk?: number, wave?: number, present?: number, point?: number, jump?: number, look?: number, lookUp?: number, yaw?: number, presentSide?: number }>} list
+   * @param {Array<null | { x: number, y: number, z?: number, h: number, dist?: number, walk?: number, stride?: number, wave?: number, present?: number, point?: number, jump?: number, look?: number, lookUp?: number, yaw?: number, presentSide?: number }>} list
    *   並び順はロボットの番号（同じ番号は同じロボット。空きは null）
    *   x, y は足もとの画面の位置（画素）、h は画面での背の高さ（画素）、z は手前（+）か奥（-）か
    *   jump は跳ねる合図の番号（変わるたびに 1 回跳ねる）

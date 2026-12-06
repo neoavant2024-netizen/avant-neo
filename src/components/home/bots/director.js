@@ -40,7 +40,7 @@ export function createDirector({ layer, small, onHover = () => {} }) {
   function makeActor(slot, role, x) {
     const a = {
       slot, role, x, z: 0,
-      dist: 0, walk: 0, wave: 0, present: 0, point: 0, jump: 0, look: 0, lookUp: 0,
+      dist: 0, walk: 0, stride: 1, wave: 0, present: 0, point: 0, jump: 0, look: 0, lookUp: 0,
       yaw: x > W / 2 ? -TURN : TURN, presentSide: 1,
       queue: [], task: null, gone: false,
       nextLook: rnd(2, 4),
@@ -164,8 +164,8 @@ export function createDirector({ layer, small, onHover = () => {} }) {
     const t = a.task;
     if (t[0] === "walk" || t[0] === "leave") {
       const dx = t.to - a.x;
-      const far = Math.abs(dx) > W * 0.45;
-      const v = h(a) * (far ? 1.05 : 0.75);
+      const v = speed(a, dx);
+      a.stride = Math.abs(dx) > W * 0.22 ? 1.6 : 1;
       const step = Math.min(Math.abs(dx), v * dt);
       a.x += Math.sign(dx) * step;
       a.dist += step / (h(a) / UNIT);
@@ -184,6 +184,9 @@ export function createDirector({ layer, small, onHover = () => {} }) {
       a.task = null;
     }
   }
+  // 歩く速さ（遠くへは小走りで、待たせない）
+  const speed = (a, dx) => h(a) * (Math.abs(dx) > W * 0.22 ? 2 : 1.2);
+
   // 何もしていないときは、ときどき見回す
   function idle(a, dt) {
     a.walk = 0;
@@ -219,10 +222,16 @@ export function createDirector({ layer, small, onHover = () => {} }) {
     }
     stop(g);
     const x = small ? W - 46 : W * sc.x;
-    const q = [["walk", x], ["face", small ? -0.25 : sc.yaw]];
     // スマホの最後の区画は、お問合せのボタンに吹き出しが重なるので、話さずに手を振るだけ
-    const acts = small && name === "CONTACT" ? [["wave", 3], ["jump"]] : sc.acts;
-    q.push(...acts.map((act) => [...act]));
+    const acts = (small && name === "CONTACT" ? [["wave", 3], ["jump"]] : sc.acts).map((act) => [...act]);
+    // 最初のひとことは、歩き出すと同時に出す（着くまで待たせない）。歩く時間のぶん長く出しておく
+    const q = [];
+    if (acts[0]?.[0] === "say") {
+      const first = acts.shift();
+      first[2] += Math.abs(x - g.x) / speed(g, x - g.x);
+      q.push(first);
+    }
+    q.push(["walk", x], ["face", small ? -0.25 : sc.yaw], ...acts);
     if (small) q.push(["wait", 2.5], ["leave"]); // スマホは文章の邪魔にならないよう、話し終えたら下がる
     g.queue.push(...q);
   }
@@ -239,14 +248,14 @@ export function createDirector({ layer, small, onHover = () => {} }) {
   function update(dt, name) {
     W = innerWidth;
     H = innerHeight;
-    // 区画が 0.5 秒続いたら、その区画の台本を始める（速くスクロールしている途中では切り替えない）
+    // 区画が 0.25 秒続いたら、その区画の台本を始める（速くスクロールしている途中では切り替えない）
     if (name && name !== section) {
       if (name !== pending) {
         pending = name;
         pendingT = 0;
       }
       pendingT += dt;
-      if (pendingT > 0.5) {
+      if (pendingT > 0.25) {
         section = name;
         cue(name);
       }
@@ -276,7 +285,7 @@ export function createDirector({ layer, small, onHover = () => {} }) {
       if (a.x < -gh || a.x > W + gh) continue;
       out[a.slot] = {
         x: a.x, y: y(a), z: a.z, h: gh,
-        dist: a.dist, walk: a.walk, wave: a.wave, present: a.present, point: a.point,
+        dist: a.dist, walk: a.walk, stride: a.stride, wave: a.wave, present: a.present, point: a.point,
         jump: a.jump, look: a.look, lookUp: a.lookUp, yaw: a.yaw, presentSide: a.presentSide,
       };
       n++;

@@ -86,6 +86,7 @@ body.sys .guides i { background: linear-gradient(to bottom, transparent, rgba(34
 .mark { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
 .mark .node { fill: var(--cyan); stroke: none; filter: drop-shadow(0 0 6px var(--cyan)); }
 .logo { display: inline-flex; align-items: center; gap: 12px; font-family: var(--mono); font-weight: 600; letter-spacing: 0.42em; font-size: 14px; }
+.logo .jp { font-family: var(--sans); font-weight: 700; letter-spacing: 0.14em; font-size: 15px; }
 
 /* ---- 読み込み中 ---- */
 #loader { position: fixed; inset: 0; z-index: 100; background: var(--bg); display: grid; place-items: center;
