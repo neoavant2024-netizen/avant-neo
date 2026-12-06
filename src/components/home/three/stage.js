@@ -71,17 +71,17 @@ function makeOverlay() {
       void main() {
         vec2 asp = vec2(uRes.x / uRes.y, 1.0);
         vec2 p = vUv * asp;
-        // なめらかな模様＋四角いブロック（デジタルの崩れ方）
-        float n = vnoise(p * 2.6) * 0.5 + vnoise(p * 6.5) * 0.25 + hash(floor(p * 34.0)) * 0.25;
-        float w = 0.07;
+        // 切り替え：大きくなめらかな模様に沿って、暗がりが煙のように広がって覆い、また引いていく
+        // （以前の四角いブロックと明るい縁は、画面が壊れたように見えてチカチカするのでやめた）
+        float n = vnoise(p * 1.25) * 0.62 + vnoise(p * 2.9 + 7.3) * 0.23 + (1.0 - vUv.y) * 0.15;
+        float w = 0.24;
         float th = uCover * (1.0 + 2.0 * w) - w;
         float m = 1.0 - smoothstep(th - w, th + w, n); // 1 = 覆われている
-        float edge = smoothstep(0.0, 0.5, m) * smoothstep(1.0, 0.5, m);
         // 周辺を少し暗く
         float v = smoothstep(1.3, 0.3, length((vUv - 0.5) * asp));
         float vis = (1.0 - m) * uDim * mix(0.55, 1.0, v);
         float A = 1.0 - vis;
-        vec3 col = uBg * A + mix(uCyan, uViolet, vUv.y) * edge * 1.4;
+        vec3 col = uBg * A;
         // 細かい粒子感（フィルムのような質感）
         col += hash(vUv * uRes + fract(uTime * 7.0) * 91.0) * 0.022;
         gl_FragColor = vec4(col, A);

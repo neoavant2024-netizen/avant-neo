@@ -128,7 +128,6 @@ export function start() {
   const filmTags = $(".hero-tags");
   const filmLabel = $("[data-film-label]");
   const filmSub = $("[data-film-sub]");
-  const filmNo = $("[data-film-no]");
   const useFilm = !reduce && navigator.connection?.saveData !== true;
   const filmSrc = () => (innerWidth < innerHeight ? "/home/hero-sp.mp4" : "/home/hero-pc.mp4");
   let filmStarted = false; // 読み込みの幕が上がったら再生を始める
@@ -164,7 +163,6 @@ export function start() {
     after(350, () => {
       filmLabel.textContent = SCENES[k][0];
       filmSub.textContent = SCENES[k][1];
-      filmNo.textContent = `${String(k + 1).padStart(2, "0")} / ${String(SCENES.length).padStart(2, "0")}`;
       filmTags.classList.remove("swap");
     });
   });

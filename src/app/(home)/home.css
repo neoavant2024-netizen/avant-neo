@@ -191,13 +191,11 @@ li[data-reveal].in, .tag[data-reveal].in, .rinen-box[data-reveal].in { opacity: 
 .hero-tags .tag { position: absolute; display: flex; align-items: center; gap: 10px; font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.2em; color: var(--fg); }
 .hero-tags .tag i { width: 7px; height: 7px; border: 1px solid var(--cyan); transform: rotate(45deg); box-shadow: 0 0 10px var(--cyan); }
 .hero-tags .tag em { font-style: normal; color: var(--muted); letter-spacing: 0.08em; font-family: var(--sans); }
-.hero-tags [data-film-label], .hero-tags [data-film-sub], .hero-tags [data-film-no] { transition: opacity 0.35s var(--ease); }
-.hero-tags.swap [data-film-label], .hero-tags.swap [data-film-sub], .hero-tags.swap [data-film-no] { opacity: 0; }
+.hero-tags [data-film-label], .hero-tags [data-film-sub] { transition: opacity 0.35s var(--ease); }
+.hero-tags.swap [data-film-label], .hero-tags.swap [data-film-sub] { opacity: 0; }
 .hero-tags .tag::after { content: ""; position: absolute; top: 50%; height: 1px; width: 70px; background: linear-gradient(90deg, var(--cyan), transparent); }
 .hero-tags .t1 { right: 12%; top: 24%; }
 .hero-tags .t1::after { right: 100%; margin-right: 10px; transform: scaleX(-1); }
-.hero-tags .t2 { right: 8%; bottom: 22%; }
-.hero-tags .t2::after { right: 100%; margin-right: 10px; transform: scaleX(-1); }
 .scroll-cue { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); display: grid; justify-items: center; gap: 12px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.4em; color: var(--muted); }
 .scroll-cue i { width: 1px; height: 54px; background: var(--line2); position: relative; overflow: hidden; }
 .scroll-cue i::after { content: ""; position: absolute; left: 0; top: 0; width: 100%; height: 40%; background: var(--cyan); animation: cue 2.2s var(--ease) infinite; }
@@ -265,6 +263,11 @@ li[data-reveal].in, .tag[data-reveal].in, .rinen-box[data-reveal].in { opacity: 
 
 /* ---- ⑨ SERVICES ---- */
 .services { padding: 22vh 0 14vh; }
+/* サービスの文章の後ろに暗いぼかしの幕を敷き、3D のチップと重なっても読めるようにする（上下は溶かす） */
+.services::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(90deg, rgba(4, 5, 11, 0.94) 0%, rgba(4, 5, 11, 0.86) 36%, rgba(4, 5, 11, 0.4) 52%, rgba(4, 5, 11, 0) 66%);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 86%, transparent 100%); }
 .head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
 .more { font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; color: var(--muted); display: inline-flex; gap: 10px; padding-bottom: 10px; white-space: nowrap; transition: color 0.3s; }
 .more i { font-style: normal; transition: transform 0.5s var(--ease); }
@@ -319,6 +322,7 @@ li[data-reveal].in, .tag[data-reveal].in, .rinen-box[data-reveal].in { opacity: 
 
 /* ---- スマホ ---- */
 @media (max-width: 900px) {
+  .services::before { background: rgba(4, 5, 11, 0.6); }
   .nav, .site-header > .btn { display: none; }
   .menu-btn { display: block; }
   body.menu .nav { display: grid; position: fixed; inset: 0; z-index: -1; place-content: center; gap: 26px; background: rgba(4, 5, 11, 0.96); }

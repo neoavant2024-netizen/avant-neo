@@ -106,7 +106,6 @@ export default function Home() {
         {/* ① ヒーロー（映像。スクロールで 3D の神経網へ替わる） */}
         <section className="sec hero" data-stage="a" data-x="0.21" data-xm="0" data-ym="-0.27" data-open="0,0.15" data-dim="1" data-dimm="0.9" data-zoom="0.92" data-zoomm="2.3" data-name="HOME">
           <div className="wrap hero-inner">
-            <p className="eyebrow" data-reveal data-scramble>AVANT Inc. — Technology Innovation Company</p>
             <h1 className="headline" data-reveal>
               <span className="ln"><span style={d(0)}><b className="grad">テクノロジー</b>の力で</span></span>
               <span className="ln"><span style={d(1)}>ビジネスの<wbr />可能性を</span></span>
@@ -120,7 +119,6 @@ export default function Home() {
           </div>
           <div className="hero-tags" aria-hidden="true">
             <span className="tag t1" data-reveal style={d(5)}><i /><span data-film-label>SEMICONDUCTOR</span><em data-film-sub>計算の力</em></span>
-            <span className="tag t2" data-reveal style={d(6)}><i />SCENE<em data-film-no>01 / 06</em></span>
           </div>
           <div className="scroll-cue" aria-hidden="true"><span>SCROLL</span><i /></div>
         </section>
@@ -252,7 +250,7 @@ export default function Home() {
         </section>
 
         {/* ⑨ SERVICES（AI チップ） */}
-        <section className="sec services" id="services" data-stage="c" data-x="0.24" data-xm="0" data-open="0,1" data-dim="1" data-dimm="0.22" data-zoom="0.95" data-zoomm="1.35" data-name="SERVICES">
+        <section className="sec services" id="services" data-stage="c" data-x="0.31" data-xm="0" data-ym="-0.3" data-open="0,1" data-dim="0.85" data-dimm="0.12" data-zoom="1.3" data-zoomm="1.7" data-name="SERVICES">
           <p className="ghost" aria-hidden="true">SERVICES</p>
           <div className="wrap">
             <div className="col">
