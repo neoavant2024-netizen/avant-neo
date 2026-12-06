@@ -7,7 +7,7 @@ import { makeEnv } from "../three/common.js";
 import { createRobot, createShadow, ROBOT_HEIGHT } from "./robot.js";
 
 const FOV = 22;
-const MAX = 4;
+const MAX = 1; // 案内役の 1 体だけ
 
 /**
  * @param {HTMLCanvasElement | OffscreenCanvas} canvas
