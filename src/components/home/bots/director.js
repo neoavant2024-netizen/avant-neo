@@ -9,17 +9,17 @@ const TURN = 1.3; // 歩くときの向き（真横より少しこちらを向�
 
 // 吹き出しの文（見出しと同じく句読点は付けない）
 const SCRIPT = {
-  HOME: { x: 0.79, yaw: -0.2, acts: [["say", "ようこそ アヴァントへ", 3.4], ["wave", 2.8], ["wait", 1], ["say", "スクロールでご案内します", 3.2]] },
-  PHILOSOPHY: { x: 0.3, yaw: 0.45, acts: [["say", "私たちの考え方です", 3.4], ["present", 3.2, 1]] },
-  VISION: { x: 0.72, yaw: -0.45, acts: [["say", "目指している未来です", 3.4], ["present", 3.2, -1]] },
+  HOME: { x: 0.79, yaw: -0.2, acts: [["say", "ようこそ アヴァントへ"], ["wave", 2.8], ["wait", 1], ["say", "スクロールでご案内します"]] },
+  PHILOSOPHY: { x: 0.3, yaw: 0.45, acts: [["say", "私たちの考え方です"], ["present", 3.2, 1]] },
+  VISION: { x: 0.72, yaw: -0.45, acts: [["say", "目指している未来です"], ["present", 3.2, -1]] },
   KEYWORDS: { x: 0.84, yaw: -0.3, acts: [["look", -0.6]] },
-  理念: { x: 0.87, yaw: -0.35, acts: [["say", "大切にしている理念です", 3.4], ["present", 3.2, -1]] },
-  APPROACH: { x: 0.68, yaw: -0.3, acts: [["say", "3つの軸で取り組みます", 3.4], ["point", 2.8]] },
-  NUMBERS: { x: 0.86, yaw: -0.2, acts: [["say", "4つのフィールドで事業を展開しています", 4], ["present", 3.2, -1]] },
-  "WHO WE ARE": { x: 0.68, yaw: -0.35, acts: [["say", "私たちについてご案内します", 4.6, "/about/", "会社案内を見る"], ["present", 3.4, -1]] },
-  SERVICES: { x: 0.74, yaw: -0.3, acts: [["say", "サービスはこちらです", 4.6, "/services/", "サービス一覧へ"], ["point", 3]] },
-  NEWS: { x: 0.76, yaw: -0.3, acts: [["say", "最新のお知らせです", 4, "/news/", "一覧を見る"], ["present", 3, -1]] },
-  CONTACT: { x: 0.82, yaw: -0.15, acts: [["say", "お気軽にご相談ください", 6, "/contact/", "お問合せへ"], ["wave", 3], ["wait", 0.8], ["jump"]] },
+  理念: { x: 0.87, yaw: -0.35, acts: [["say", "大切にしている理念です"], ["present", 3.2, -1]] },
+  APPROACH: { x: 0.68, yaw: -0.3, acts: [["say", "3つの軸で取り組みます"], ["point", 2.8]] },
+  NUMBERS: { x: 0.86, yaw: -0.2, acts: [["say", "4つのフィールドで事業を展開しています"], ["present", 3.2, -1]] },
+  "WHO WE ARE": { x: 0.68, yaw: -0.35, acts: [["say", "私たちについてご案内します", "/about/", "会社案内を見る"], ["present", 3.4, -1]] },
+  SERVICES: { x: 0.74, yaw: -0.3, acts: [["say", "サービスはこちらです", "/services/", "サービス一覧へ"], ["point", 3]] },
+  NEWS: { x: 0.76, yaw: -0.3, acts: [["say", "最新のお知らせです", "/news/", "一覧を見る"], ["present", 3, -1]] },
+  CONTACT: { x: 0.82, yaw: -0.15, acts: [["say", "お気軽にご相談ください", "/contact/", "お問合せへ"], ["wave", 3], ["wait", 0.8], ["jump"]] },
 };
 const CHAT = ["アヴァントの案内ロボットです", "この体はコードで描いています", "どうぞゆっくりご覧ください", "GPUで動いています"];
 
@@ -60,13 +60,15 @@ export function createDirector({ layer, small, onHover = () => {} }) {
     layer.appendChild(el);
     return { el, p: el.firstChild, link: el.lastChild, text: "", shown: 0, left: 0, px: -1, py: -1, w: 160 };
   }
-  function say(a, text, dur, href, label) {
+  // dur を省くと、次の区画に移るまで出し続ける（区画の説明）。秒を渡すと、その秒だけ出して区画の説明に戻る（クリックのひとこと）
+  function say(a, text, href, label, dur = Infinity, instant = false) {
     if (!a.say) a.say = bubble();
     const b = a.say;
+    if (dur === Infinity) a.main = { text, href, label };
     b.text = text;
-    b.shown = 0;
+    b.shown = instant ? text.length : 0;
     b.left = dur;
-    b.p.textContent = "";
+    b.p.textContent = instant ? text : "";
     if (href) {
       b.link.href = href;
       b.link.textContent = `${label} →`;
@@ -85,7 +87,11 @@ export function createDirector({ layer, small, onHover = () => {} }) {
         b.p.textContent = b.text.slice(0, Math.ceil(b.shown));
         b.w = b.el.offsetWidth || b.w; // 幅は文字が増えるときだけ測る（毎コマ測るとページ全体の計算が走る）
       }
-      if (b.left <= 0) b.el.classList.remove("on");
+      if (b.left <= 0) {
+        const m = a.main;
+        if (m) say(a, m.text, m.href, m.label, Infinity, true);
+        else b.el.classList.remove("on");
+      }
     }
     // 頭の上に置く（画面の端からはみ出さないよう寄せ、しっぽだけロボットを指す）
     const bw = b.w;
@@ -111,14 +117,14 @@ export function createDirector({ layer, small, onHover = () => {} }) {
     const g = guide();
     if (!g || g.gone) return;
     g.jump++;
-    say(g, CHAT[chatNo++ % CHAT.length], 3);
+    say(g, CHAT[chatNo++ % CHAT.length], null, null, 3);
   });
   hit.addEventListener("pointerenter", () => onHover(true));
   hit.addEventListener("pointerleave", () => onHover(false));
 
   // ---- 動きの手順 ----
   // ["walk", x] 歩く / ["face", yaw] 向く / ["wave"|"present"|"point", 秒, 向き] 身ぶり / ["jump"] 跳ねる
-  // ["say", 文, 秒, リンク, リンクの文] 話す（待たない）/ ["wait", 秒] / ["look", 向き] / ["leave"] 画面の外へ
+  // ["say", 文, リンク, リンクの文] 話す（待たない。次の区画に移るまで出し続ける）/ ["wait", 秒] / ["look", 向き] / ["leave"] 画面の外へ
   function begin(a, t) {
     const [kind, v1, v2, v3, v4] = t;
     t.left = 0;
@@ -145,7 +151,7 @@ export function createDirector({ layer, small, onHover = () => {} }) {
         t.left = 0.9;
         break;
       case "say":
-        say(a, v1, v2, v3, v4);
+        say(a, v1, v2, v3);
         break;
       case "wait":
         t.left = v1;
@@ -203,6 +209,7 @@ export function createDirector({ layer, small, onHover = () => {} }) {
     a.wave = a.present = a.point = 0;
     a.look = 0;
     a.lookUp = 0;
+    a.main = null;
     a.say?.el.classList.remove("on");
     if (a.say) a.say.left = 0;
   };
@@ -224,15 +231,10 @@ export function createDirector({ layer, small, onHover = () => {} }) {
     const x = small ? W - 46 : W * sc.x;
     // スマホの最後の区画は、お問合せのボタンに吹き出しが重なるので、話さずに手を振るだけ
     const acts = (small && name === "CONTACT" ? [["wave", 3], ["jump"]] : sc.acts).map((act) => [...act]);
-    // 最初のひとことは、歩き出すと同時に出す（着くまで待たせない）。歩く時間のぶん長く出しておく
+    // 最初のひとことは、歩き出すと同時に出す（着くまで待たせない）
     const q = [];
-    if (acts[0]?.[0] === "say") {
-      const first = acts.shift();
-      first[2] += Math.abs(x - g.x) / speed(g, x - g.x);
-      q.push(first);
-    }
+    if (acts[0]?.[0] === "say") q.push(acts.shift());
     q.push(["walk", x], ["face", small ? -0.25 : sc.yaw], ...acts);
-    if (small) q.push(["wait", 2.5], ["leave"]); // スマホは文章の邪魔にならないよう、話し終えたら下がる
     g.queue.push(...q);
   }
 
