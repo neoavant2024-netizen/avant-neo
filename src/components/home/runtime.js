@@ -5,6 +5,7 @@
 // 3D は通常、別の作業場（Web Worker）で描く。ページ本体は毎コマ「どの場面を・どこに・どれくらい」だけを送る。
 // Web Worker で描けないブラウザではページ本体で描き、GPU のない環境（CPU だけで描く仕組みしかない）では静止画にする。
 import Lenis from "lenis";
+import { createDirector } from "./bots/director.js";
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -35,11 +36,20 @@ async function openStage(canvas, opts, onProgress, onInfo) {
   if (workerOK) {
     const worker = new Worker(new URL("./three/worker.ts", import.meta.url));
     const off = canvas.transferControlToOffscreen();
+    let botsWait = null;
     const api = {
       mode: "worker",
-      frame: (view, cover, pointer) => worker.postMessage({ type: "frame", view, cover, pointer }),
+      // view が null なら背景は描かない。bots は案内ロボット（無ければ送らない）
+      frame: (view, cover, pointer, bots) => worker.postMessage({ type: "frame", view, cover, pointer, bots }),
       resize: (width, height) => worker.postMessage({ type: "resize", width, height }),
       setSys: (on) => worker.postMessage({ type: "sys", on }),
+      // 手前の透明な描画面（案内ロボット用）も、同じ作業場で描く
+      initBots: (c, o) =>
+        new Promise((res, rej) => {
+          botsWait = { res, rej };
+          const off2 = c.transferControlToOffscreen();
+          worker.postMessage({ type: "bots-init", canvas: off2, ...o }, [off2]);
+        }),
       dispose: () => worker.terminate(),
     };
     return new Promise((resolve, reject) => {
@@ -49,6 +59,8 @@ async function openStage(canvas, opts, onProgress, onInfo) {
         else if (m.type === "ready") resolve(api);
         else if (m.type === "info") onInfo(m);
         else if (m.type === "error") reject(new Error(m.message));
+        else if (m.type === "bots-ready") botsWait?.res();
+        else if (m.type === "bots-error") botsWait?.rej(new Error(m.message));
       };
       worker.onerror = (e) => reject(e instanceof Error ? e : new Error(e.message || "worker error"));
       worker.postMessage({ type: "init", canvas: off, ...opts }, [off]);
@@ -59,12 +71,15 @@ async function openStage(canvas, opts, onProgress, onInfo) {
   let sys = false;
   let last = 0;
   let lastInfo = 0;
+  let bots = null;
   return {
     mode: "main",
-    frame(view, cover, pointer) {
+    frame(view, cover, pointer, list) {
       const now = performance.now();
       const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
       last = now;
+      if (bots && list) bots.render(now / 1000, dt, list);
+      if (!view) return;
       stage.render(now / 1000, dt, view, cover, pointer);
       if (now - lastInfo > 200) {
         lastInfo = now;
@@ -73,8 +88,15 @@ async function openStage(canvas, opts, onProgress, onInfo) {
         onInfo(info);
       }
     },
-    resize: (w, h) => stage.resize(w, h),
+    resize: (w, h) => {
+      stage.resize(w, h);
+      bots?.resize(w, h);
+    },
     setSys: (on) => (sys = on),
+    async initBots(c, o) {
+      const { createBots } = await import("./bots/scene.js");
+      bots = await createBots(c, o);
+    },
     dispose: () => {},
   };
 }
@@ -288,12 +310,40 @@ export function start() {
           gl = api;
           readyAt = performance.now();
           if (body.classList.contains("sys")) gl.setSys(true);
+          initBots();
         })
         .catch((e) => {
           console.error("3D を表示できませんでした", e);
           body.classList.add("still");
         })
     : Promise.resolve();
+
+  // ---------- 案内ロボット ----------
+  // 画面の手前に透明な描画面を重ね、区画に合わせてロボットが歩いて案内する（描くのは背景と同じ作業場）。
+  // 動きを減らす設定・GPU のない環境では出さない。吹き出しと「押せる範囲」は HTML。
+  const botsEl = $("#bots");
+  const useBots = !reduce && !new URLSearchParams(location.search).has("nobots") && !!botsEl;
+  let director = null;
+  let botsReady = false;
+  let botsCanvas = null;
+  function initBots() {
+    if (!useBots || !gl?.initBots) return;
+    botsCanvas = document.createElement("canvas");
+    botsCanvas.className = "bots-gl";
+    const ui = document.createElement("div");
+    ui.className = "bots-ui";
+    botsEl.append(botsCanvas, ui);
+    gl.initBots(botsCanvas, { width: innerWidth, height: innerHeight, dpr: devicePixelRatio || 1, small: innerWidth <= 900 })
+      .then(() => {
+        if (dead) return;
+        botsReady = true;
+        director = createDirector({ layer: ui, small: innerWidth <= 900, onHover: (v) => cursor.classList.toggle("hover", v) });
+      })
+      .catch((e) => {
+        console.error("案内ロボットを表示できませんでした", e);
+        botsEl.textContent = "";
+      });
+  }
 
   async function run() {
     // 3D の準備を待つ（長くかかっても 15 秒で先へ進み、3D は準備ができしだい出す）
@@ -496,7 +546,9 @@ export function start() {
 
     // --- 書く（映像で 3D が完全に隠れている間は、登場の動きを終えたら描くのを休む） ---
     const hidden3D = filmOpacity >= 0.999 && intro >= 1 && !body.classList.contains("sys");
-    if (!hidden3D) gl?.frame(view, cover, pointer);
+    // 案内ロボット：読み込みの幕が上がって 1 秒たってから登場
+    const bots = director && botsReady && now - introStart > 1000 ? director.update(dt, best?.name ?? "") : null;
+    if (!hidden3D || bots) gl?.frame(hidden3D ? null : view, cover, pointer, bots ?? undefined);
 
     dot.style.transform = `translate(${mouse.x}px, ${mouse.y}px)`;
     ringPos.x += (mouse.x - ringPos.x) * (1 - Math.exp(-dt * 14));
@@ -556,6 +608,8 @@ export function start() {
     lenis?.destroy();
     gl?.dispose();
     canvas.remove();
+    director?.dispose();
+    if (botsEl) botsEl.textContent = "";
     video.pause();
     video.removeAttribute("src");
     video.load();

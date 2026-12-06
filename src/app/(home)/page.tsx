@@ -43,6 +43,8 @@ export default function Home() {
       </div>
 
       {/* 読み込み中の画面 */}
+      {/* 案内ロボット（手前の透明な描画面と吹き出し。中身は動きの司令役が作る） */}
+      <div id="bots" aria-hidden="true" />
       <div id="loader">
         <div className="loader-mark">
           <Mark />

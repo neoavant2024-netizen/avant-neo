@@ -3,16 +3,23 @@
 //
 // ページから受け取るもの
 //   { type: "init", canvas, width, height, dpr, small }  描画面（OffscreenCanvas）と画面の大きさ
-//   { type: "frame", view, cover, pointer }               毎コマの置き方（ページのスクロールから決めた値）
+//   { type: "frame", view, cover, pointer, bots }         毎コマの置き方（ページのスクロールから決めた値）
+//                                                          view が null のときは背景を描かない（映像で隠れている間）
+//                                                          bots は案内ロボットの位置と身ぶり（無いときは描かない）
+//   { type: "bots-init", canvas, width, height, dpr, small } 手前の透明な描画面（案内ロボット用）
 //   { type: "resize", width, height }
 //   { type: "sys", on }                                    「このサイトの仕組み」を開いているか
 // ページへ返すもの
 //   { type: "progress", p, msg } / { type: "ready" } / { type: "info", ... } / { type: "error", message }
+//   { type: "bots-ready" } / { type: "bots-error", message }
 import { createStage } from "./stage.js";
+import { createBots } from "../bots/scene.js";
 
 type View = { id: string; x: number; y: number; open: number; dim: number; zoom: number };
 type Pointer = { ndc: { x: number; y: number }; strength: number; active: boolean };
-type Frame = { view: View; cover: number; pointer: Pointer };
+type Bot = Record<string, number> | null;
+type Frame = { view: View | null; cover: number; pointer: Pointer; bots?: Bot[] };
+type Bots = { render: (t: number, dt: number, list: Bot[]) => void; resize: (w: number, h: number) => void };
 // 舞台（stage.js）のうち、ここで使う部分
 type Stage = {
   render: (time: number, dt: number, view: View, cover: number, pointer: Pointer) => void;
@@ -28,6 +35,7 @@ const ctx = self as unknown as {
 };
 
 let stage: Stage | null = null;
+let bots: Bots | null = null;
 let latest: Frame | null = null; // 最後に受け取ったコマの値
 let scheduled = false;
 let last = 0;
@@ -43,6 +51,9 @@ function draw(now: number) {
   const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
   last = now;
   const { view, cover, pointer } = latest;
+  if (bots && latest.bots) bots.render(now / 1000, dt, latest.bots);
+  latest = { ...latest, bots: undefined }; // ロボットは届いたコマだけ動かす
+  if (!view) return;
   stage.render(now / 1000, dt, view, cover, pointer);
   if (now - lastInfo > 200) {
     lastInfo = now;
@@ -69,8 +80,16 @@ ctx.onmessage = async (e) => {
       scheduled = true;
       later(draw);
     }
+  } else if (m.type === "bots-init") {
+    try {
+      bots = (await createBots(m.canvas, m)) as unknown as Bots;
+      ctx.postMessage({ type: "bots-ready" });
+    } catch (err) {
+      ctx.postMessage({ type: "bots-error", message: String(err instanceof Error ? err.message : err) });
+    }
   } else if (m.type === "resize") {
     stage?.resize(m.width, m.height);
+    bots?.resize(m.width, m.height);
   } else if (m.type === "sys") {
     sys = m.on;
   }
