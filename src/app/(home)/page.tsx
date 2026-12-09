@@ -109,9 +109,9 @@ export default function Home() {
         <section className="sec hero" data-stage="a" data-x="0.21" data-xm="0" data-ym="-0.27" data-open="0,0.15" data-dim="1" data-dimm="0.9" data-zoom="0.92" data-zoomm="2.3" data-name="HOME">
           <div className="wrap hero-inner">
             <h1 className="headline" data-reveal>
-              <span className="ln"><span style={d(0)}><b className="grad">テクノロジー</b>の力で</span></span>
-              <span className="ln"><span style={d(1)}>ビジネスの<wbr />可能性を</span></span>
-              <span className="ln"><span style={d(2)}><b className="grad">再定義する</b></span></span>
+              <span className="ln"><span style={d(0)}><b className="grad">AI</b>と<b className="grad">テクノロジー</b>で</span></span>
+              <span className="ln"><span style={d(1)}>ビジネスを</span></span>
+              <span className="ln"><span style={d(2)}><b className="grad">次の時代へ</b></span></span>
             </h1>
             <p className="lead fade" data-reveal style={d(3)}>{site.description}</p>
             <div className="actions fade" data-reveal style={d(4)}>

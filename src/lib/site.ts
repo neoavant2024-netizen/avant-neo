@@ -7,7 +7,7 @@ export const contactAccessKey = "840cc863-849d-46a5-8be8-d1b1cae1802d";
 export const site = {
   name: "株式会社アヴァント",
   nameEn: "AVANT Inc.",
-  tagline: "テクノロジーの力でビジネスの可能性を再定義する",
+  tagline: "AIとテクノロジーでビジネスを次の時代へ",
   description:
     "生成AI活用支援・SNSマーケティング・WEB制作/DX化を通じて、企業の経営をアップデートするテクノロジー・イノベーション・カンパニー。",
   email: "info@avant-neo.jp",
