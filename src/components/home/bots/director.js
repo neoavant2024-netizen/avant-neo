@@ -9,7 +9,7 @@ const TURN = 1.3; // 歩くときの向き（真横より少しこちらを向�
 
 // 吹き出しの文（見出しと同じく句読点は付けない）
 const SCRIPT = {
-  HOME: { x: 0.79, yaw: -0.2, acts: [["say", "ようこそ アヴァントへ"], ["wave", 2.8], ["wait", 1], ["say", "スクロールでご案内します"]] },
+  HOME: { x: 0.86, yaw: -0.2, acts: [["say", "ようこそ アヴァントへ"], ["wave", 2.8], ["wait", 1], ["say", "スクロールでご案内します"]] },
   PHILOSOPHY: { x: 0.3, yaw: 0.45, acts: [["say", "私たちの考え方です"], ["present", 3.2, 1]] },
   VISION: { x: 0.72, yaw: -0.45, acts: [["say", "目指している未来です"], ["present", 3.2, -1]] },
   KEYWORDS: { x: 0.84, yaw: -0.3, acts: [["look", -0.6]] },
@@ -230,7 +230,9 @@ export function createDirector({ layer, small, onHover = () => {} }) {
     stop(g);
     const x = small ? W - 46 : W * sc.x;
     // スマホの最後の区画は、お問合せのボタンに吹き出しが重なるので、話さずに手を振るだけ
-    const acts = (small && name === "CONTACT" ? [["wave", 3], ["jump"]] : sc.acts).map((act) => [...act]);
+    // スマホは最初の区画と最後の区画では話さない（吹き出しが見出しやボタンに重なるため）
+    const quiet = small && (name === "CONTACT" ? [["wave", 3], ["jump"]] : name === "HOME" ? [["wave", 2.8]] : null);
+    const acts = (quiet || sc.acts).map((act) => [...act]);
     // 最初のひとことは、歩き出すと同時に出す（着くまで待たせない）
     const q = [];
     if (acts[0]?.[0] === "say") q.push(acts.shift());

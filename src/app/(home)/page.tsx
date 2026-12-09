@@ -21,7 +21,19 @@ function Mark() {
 
 // JavaScript が動かない環境では、読み込み中の幕を出さず、文字を最初から見せる
 const NOSCRIPT_CSS =
-  "#loader,#cursor{display:none!important}.ln>span,.fade,[data-reveal]{opacity:1!important;transform:none!important}";
+  "#loader,#cursor{display:none!important}.ln>span,.fade,[data-reveal],.big{opacity:1!important;transform:none!important}";
+
+// ファーストビューで流れるカード（絵は生成AIで制作。clip はマウスを乗せたときに動く映像）
+const reel = [
+  { key: "chip", en: "SEMICONDUCTOR", jp: "計算の力", clip: true },
+  { key: "deep", en: "DEEP LEARNING", jp: "学ぶ", clip: false },
+  { key: "neural", en: "NEURAL NETWORK", jp: "知性", clip: true },
+  { key: "code", en: "SOFTWARE", jp: "つくる", clip: true },
+  { key: "lens", en: "FILM & VISUAL", jp: "表現する", clip: true },
+  { key: "data", en: "DATA", jp: "価値に変える", clip: false },
+  { key: "city", en: "SMART CITY", jp: "社会へ", clip: true },
+  { key: "earth", en: "GLOBAL NETWORK", jp: "つながる", clip: true },
+];
 
 const keywords = ["Generative AI", "DX", "SNS Marketing", "Influencer", "Web Production", "Live Commerce", "EC", "Branding", "Data Driven"];
 
@@ -29,10 +41,8 @@ export default function Home() {
   return (
     <>
       <div id="gl-wrap" aria-hidden="true" />
-      {/* ファーストビューの映像（スクロールすると溶けて 3D に替わる。映像のファイルはスクリプトが画面の向きで選ぶ） */}
-      <div id="hero-film" aria-hidden="true">
-        <video muted playsInline loop preload="none" disablePictureInPicture />
-      </div>
+      {/* ファーストビューの幕（3D を隠す暗い面。スクロールすると薄くなって 3D に替わる） */}
+      <div id="hero-film" aria-hidden="true" />
       <div className="guides" aria-hidden="true">
         <div className="wrap">
           <i /><i /><i /><i /><i /><i /><i />
@@ -45,13 +55,18 @@ export default function Home() {
       {/* 読み込み中の画面 */}
       {/* 案内ロボット（手前の透明な描画面と吹き出し。中身は動きの司令役が作る） */}
       <div id="bots" aria-hidden="true" />
+      {/* オープニング：散らばった光の点が集まってロゴになり、明朝体のコピーが出る（押すと飛ばせる・2 回目からは出ない） */}
       <div id="loader">
+        <canvas className="op-dots" aria-hidden="true" />
         <div className="loader-mark">
           <Mark />
-          <span className="loader-word">AVANT</span>
         </div>
+        <p className="op-copy" aria-hidden="true">
+          <span>AIとテクノロジーで</span>
+          <span>ビジネスを次の時代へ</span>
+        </p>
         <p className="loader-status" data-status>起動しています</p>
-        <p className="loader-pct"><span data-pct>000</span><small>%</small></p>
+        <button className="op-skip" data-skip>スキップ</button>
         <div className="loader-bar"><i data-bar /></div>
       </div>
       <noscript>
@@ -88,7 +103,7 @@ export default function Home() {
       </div>
       <aside className="sys-panel" aria-live="polite">
         <p className="sys-title">このサイトの仕組み</p>
-        <p className="sys-lead">最初の画面の映像は、生成AIで制作したものです。スクロールすると現れる背景の立体は、画像や動画ではありません。いまこの画面で、あなたのパソコンの GPU が 1 秒間に何十回も計算して描いています。</p>
+        <p className="sys-lead">最初の画面のカードの絵と映像は、生成AIで制作したものです。スクロールすると現れる背景の立体は、画像や動画ではありません。いまこの画面で、あなたのパソコンの GPU が 1 秒間に何十回も計算して描いています。</p>
         <dl>
           <dt>描画の方式</dt><dd data-s="api">—</dd>
           <dt>描く場所</dt><dd data-s="thread">—</dd>
@@ -105,24 +120,33 @@ export default function Home() {
       </aside>
 
       <main id="top">
-        {/* ① ヒーロー（映像。スクロールで 3D の神経網へ替わる） */}
+        {/* ① ヒーロー：縦長のカードが流れ続け、下に大きな英字（文字の形の中を映像が流れる）と明朝体のコピー */}
         <section className="sec hero" data-stage="a" data-x="0.21" data-xm="0" data-ym="-0.27" data-open="0,0.15" data-dim="1" data-dimm="0.9" data-zoom="0.92" data-zoomm="2.3" data-name="HOME">
-          <div className="wrap hero-inner">
-            <h1 className="headline" data-reveal>
-              <span className="ln"><span style={d(0)}><b className="grad">AI</b>と<b className="grad">テクノロジー</b>で</span></span>
-              <span className="ln"><span style={d(1)}>ビジネスを</span></span>
-              <span className="ln"><span style={d(2)}><b className="grad">次の時代へ</b></span></span>
-            </h1>
-            <p className="lead fade" data-reveal style={d(3)}>{site.description}</p>
-            <div className="actions fade" data-reveal style={d(4)}>
-              <a href="#services" className="btn btn-primary magnetic" data-link>サービスを見る<i className="arw">→</i></a>
-              <a href="/contact/" className="btn btn-ghost magnetic">お問合せ</a>
+          <div className="reel" data-reveal aria-hidden="true">
+            <div className="reel-track">
+              {[0, 1].map((round) =>
+                reel.map((c) => (
+                  <figure className="card" key={`${round}-${c.key}`} data-clip={c.clip ? c.key : undefined}>
+                    <img src={`/home/reel/${c.key}.webp`} alt="" width={600} height={1000} decoding="async" />
+                    <figcaption><span>{c.en}</span><em>{c.jp}</em></figcaption>
+                  </figure>
+                ))
+              )}
             </div>
           </div>
-          <div className="hero-tags" aria-hidden="true">
-            <span className="tag t1" data-reveal style={d(5)}><i /><span data-film-label>SEMICONDUCTOR</span><em data-film-sub>計算の力</em></span>
+          <div className="hero-copy">
+            <p className="big grad" data-big aria-hidden="true">
+              <span className="l"><span className="w">AI &amp;</span> <span className="w">TECHNOLOGY</span></span>
+              <span className="l"><span className="w">FOR THE</span> <span className="w">NEXT ERA</span></span>
+            </p>
+            <div className="hero-foot">
+              <h1 className="hero-jp" data-reveal>
+                <span className="ln"><span style={d(0)}>AIとテクノロジーで</span></span>
+                <span className="ln"><span style={d(1)}>ビジネスを次の時代へ</span></span>
+              </h1>
+              <p className="lead fade" data-reveal style={d(2)}>{site.description}</p>
+            </div>
           </div>
-          <div className="scroll-cue" aria-hidden="true"><span>SCROLL</span><i /></div>
         </section>
 
         {/* ② PHILOSOPHY */}

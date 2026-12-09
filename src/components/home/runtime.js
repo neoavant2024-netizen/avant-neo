@@ -142,55 +142,157 @@ export function start() {
   const fast = hasFastGL();
   if (!fast) body.classList.add("still");
 
-  // ---------- ファーストビューの映像 ----------
-  // 縦長の画面はスマホ用（場面ごとに主役の位置で切り出したもの）、横長はパソコン用。
-  // 動きを減らす設定・データ節約の設定のときは読み込まず、最初のコマ（背景の静止画）だけを見せる。
+  // ---------- ファーストビュー：幕・流れるカード・大きな英字 ----------
+  // 幕は 3D を隠す暗い面。スクロールで薄くなり、ヒーローを過ぎると見えなくなる（そのときカードと英字の映像を止める）
   const film = $("#hero-film");
-  const video = $("video", film);
-  const filmTags = $(".hero-tags");
-  const filmLabel = $("[data-film-label]");
-  const filmSub = $("[data-film-sub]");
-  const useFilm = !reduce && navigator.connection?.saveData !== true;
-  const filmSrc = () => (innerWidth < innerHeight ? "/home/hero-sp.mp4" : "/home/hero-pc.mp4");
-  let filmStarted = false; // 読み込みの幕が上がったら再生を始める
   let filmVisible = true;
   let filmOpacity = -1; // 最初のコマで必ず反映させるため、ありえない値から始める
-  const playFilm = () => {
-    if (!useFilm || !filmStarted || !filmVisible || !video.paused) return;
-    video.play().catch(() => {}); // 省電力の設定などで自動再生できないときは、最初のコマのまま
-  };
-  if (useFilm) {
-    video.src = filmSrc();
-    video.preload = "auto";
-    video.load();
-    on(video, "playing", () => film.classList.add("playing"));
+  const saveData = navigator.connection?.saveData === true;
+  const reelEl = $(".reel");
+  const reelVideos = [];
+  // カードにマウスを乗せると、そのカードの映像が動く（細かく指せるマウスのときだけ。映像は乗せたときに初めて読み込む）
+  if (!reduce && !saveData && matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    for (const card of $$(".card[data-clip]")) {
+      let v = null;
+      on(card, "pointerenter", () => {
+        card.classList.add("hover");
+        if (!v) {
+          v = document.createElement("video");
+          v.muted = true;
+          v.loop = true;
+          v.playsInline = true;
+          v.setAttribute("aria-hidden", "true");
+          v.src = `/home/reel/${card.dataset.clip}.mp4`;
+          on(v, "playing", () => card.classList.contains("hover") && card.classList.add("play"));
+          card.insertBefore(v, $("figcaption", card));
+          reelVideos.push(v);
+        }
+        v.play().catch(() => {});
+      });
+      on(card, "pointerleave", () => {
+        card.classList.remove("hover", "play");
+        v?.pause();
+      });
+    }
   }
-  // 右上の表示を、映っている場面に合わせて替える
-  const SCENES = [
-    ["SEMICONDUCTOR", "計算の力"],
-    ["NEURAL NETWORK", "知性"],
-    ["SOFTWARE", "つくる"],
-    ["FILM & VISUAL", "表現する"],
-    ["SMART CITY", "社会へ"],
-    ["GLOBAL NETWORK", "つながる"],
-  ];
-  const CUTS = [2.95, 6.25, 9.55, 12.85, 16.15, 19.45]; // 光の帯が画面の中ほどを通る時刻（秒）。最後は最初の場面へ戻る
-  let sceneShown = 0;
-  on(video, "timeupdate", () => {
-    let k = CUTS.findIndex((c) => video.currentTime < c);
-    if (k === -1) k = 0;
-    if (k === sceneShown) return;
-    sceneShown = k;
-    filmTags.classList.add("swap");
-    after(350, () => {
-      filmLabel.textContent = SCENES[k][0];
-      filmSub.textContent = SCENES[k][1];
-      filmTags.classList.remove("swap");
+
+  // 大きな英字：文字の形で切り抜いた中に、映像と色のグラデーションを重ねて流す（描くのは 2D の描画面。30 コマ/秒まで）
+  const big = $("[data-big]");
+  const useBig = !reduce && !!big;
+  let bigCv = null;
+  let bigCtx = null;
+  let bigOff = null;
+  let bigOffCtx = null;
+  let bigVid = null;
+  let bigWords = [];
+  let bigFont = "";
+  let bigW = 0;
+  let bigH = 0;
+  let bigDpr = 1;
+  let bigGrad = null;
+  let bigLast = 0;
+  let bigStart = Infinity; // 読み込みの幕が上がってから、左から右へ現れる
+  let bigDrawn = false;
+  if (useBig) {
+    bigCv = document.createElement("canvas");
+    bigCv.setAttribute("aria-hidden", "true");
+    big.appendChild(bigCv);
+    bigCtx = bigCv.getContext("2d");
+    bigOff = document.createElement("canvas");
+    bigOffCtx = bigOff.getContext("2d");
+    if (!saveData) {
+      bigVid = document.createElement("video");
+      bigVid.muted = true;
+      bigVid.loop = true;
+      bigVid.playsInline = true;
+      bigVid.preload = "auto";
+      bigVid.src = "/home/reel/big.mp4";
+    }
+    big.classList.add("live");
+    layoutBig();
+    document.fonts?.ready.then(() => !dead && layoutBig());
+  }
+  function layoutBig() {
+    if (!bigCtx) return;
+    const r = big.getBoundingClientRect();
+    const cs = getComputedStyle(big);
+    const fs = parseFloat(cs.fontSize);
+    const pad = Math.round(fs * 0.3);
+    bigW = Math.ceil(r.width + pad * 2);
+    bigH = Math.ceil(r.height + pad * 2);
+    bigDpr = Math.min(2, devicePixelRatio || 1);
+    bigCv.width = Math.round(bigW * bigDpr);
+    bigCv.height = Math.round(bigH * bigDpr);
+    Object.assign(bigCv.style, { left: `${-pad}px`, top: `${-pad}px`, width: `${bigW}px`, height: `${bigH}px` });
+    // 中身（映像＋グラデーション）は半分の細かさで十分
+    bigOff.width = Math.max(1, Math.round(bigW * bigDpr * 0.5));
+    bigOff.height = Math.max(1, Math.round(bigH * bigDpr * 0.5));
+    const g = bigOffCtx.createLinearGradient(0, 0, bigOff.width, bigOff.height * 0.6);
+    g.addColorStop(0, "#1b8ea3");
+    g.addColorStop(0.35, "#3f4fb8");
+    g.addColorStop(0.65, "#6a3fb0");
+    g.addColorStop(1, "#a8448f");
+    bigGrad = g;
+    bigFont = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+    bigCtx.font = bigFont;
+    if ("letterSpacing" in bigCtx) bigCtx.letterSpacing = cs.letterSpacing;
+    const capH = bigCtx.measureText("H").actualBoundingBoxAscent || fs * 0.7;
+    bigWords = $$(".w", big).map((w) => {
+      const q = w.getBoundingClientRect();
+      const text = w.textContent;
+      const mw = bigCtx.measureText(text).width || 1;
+      return { text, x: q.left - r.left + pad, y: q.top - r.top + pad + q.height / 2 + capH / 2, sx: q.width / mw };
     });
-  });
+    bigDrawn = false;
+  }
+  function drawBig(now) {
+    if (!bigCtx || !bigWords.length) return;
+    const rv = clamp((now - bigStart) / 1700);
+    if (rv <= 0) return;
+    const playing = bigVid && bigVid.readyState >= 2 && !bigVid.paused;
+    // 現れ終わって映像も止まっているなら、描き直さない
+    if (rv >= 1 && !playing && bigDrawn) return;
+    if (now - bigLast < 33 && rv >= 1) return;
+    bigLast = now;
+    bigDrawn = rv >= 1;
+    // 中身：グラデーションの上に映像を「スクリーン」で重ね、映像の明るい光だけが浮かぶようにする
+    const ow = bigOff.width;
+    const oh = bigOff.height;
+    bigOffCtx.globalCompositeOperation = "source-over";
+    bigOffCtx.fillStyle = bigGrad;
+    bigOffCtx.fillRect(0, 0, ow, oh);
+    if (bigVid && bigVid.readyState >= 2) {
+      const vw = bigVid.videoWidth || 16;
+      const vh = bigVid.videoHeight || 9;
+      const k = Math.max(ow / vw, oh / vh);
+      bigOffCtx.globalCompositeOperation = "screen";
+      bigOffCtx.drawImage(bigVid, (ow - vw * k) / 2, (oh - vh * k) / 2, vw * k, vh * k);
+    }
+    // 文字の形で切り抜く（左から右へ現れる）
+    const e = 1 - Math.pow(1 - rv, 3);
+    const ctx = bigCtx;
+    ctx.setTransform(bigDpr, 0, 0, bigDpr, 0, 0);
+    ctx.globalCompositeOperation = "source-over";
+    ctx.clearRect(0, 0, bigW, bigH);
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, bigW * e, bigH);
+    ctx.clip();
+    ctx.font = bigFont;
+    ctx.fillStyle = "#fff";
+    for (const w of bigWords) {
+      ctx.save();
+      ctx.translate(w.x, w.y);
+      ctx.scale(w.sx, 1);
+      ctx.fillText(w.text, 0, 0);
+      ctx.restore();
+    }
+    ctx.globalCompositeOperation = "source-in";
+    ctx.drawImage(bigOff, 0, 0, bigW, bigH);
+    ctx.restore();
+  }
 
   // ---------- 読み込み中の表示 ----------
-  const pctEl = $("[data-pct]");
   const barEl = $("[data-bar]");
   const statusEl = $("[data-status]");
   let loadTarget = fast ? 0.04 : 1;
@@ -200,7 +302,6 @@ export function start() {
     if (!loading) return;
     loadShown += (loadTarget - loadShown) * (fast ? 0.08 : 0.2);
     if (loadTarget >= 1 && loadShown > 0.995) loadShown = 1;
-    pctEl.textContent = String(Math.round(loadShown * 100)).padStart(3, "0");
     barEl.style.transform = `scaleX(${loadShown})`;
     raf(loadTick);
   };
@@ -210,6 +311,120 @@ export function start() {
       const f = () => (dead || loadShown >= 1 ? r() : raf(f));
       f();
     });
+
+  // ---------- オープニング ----------
+  // 散らばった光の点が集まってロゴになり、明朝体のコピーが出る（約 3 秒）。押すと飛ばせる。
+  // 同じタブで 2 回目からと、動きを減らす設定のときは、ロゴと読み込みの線だけを出す。
+  const loaderEl = $("#loader");
+  let firstVisit = false;
+  try {
+    firstVisit = !reduce && !sessionStorage.getItem("avant-op");
+    sessionStorage.setItem("avant-op", "1");
+  } catch {}
+  let skipped = false;
+  let onSkip = () => {};
+  const skipP = new Promise((r) => (onSkip = r));
+  const skip = () => {
+    if (skipped || !loading) return;
+    skipped = true;
+    onSkip();
+  };
+  on(loaderEl, "pointerdown", skip);
+  on(window, "keydown", (e) => (e.key === "Escape" || e.key === "Enter" || e.key === " ") && skip());
+  const openingP = firstVisit ? playOpening() : Promise.resolve();
+  if (!firstVisit) loaderEl.classList.add("quick", "mark-on");
+
+  function playOpening() {
+    const cv = $(".op-dots", loaderEl);
+    const ctx = cv.getContext("2d");
+    const W = innerWidth;
+    const H = innerHeight;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // ロゴの形（40×40 の図の座標）の上に点を並べる。行き先はページに置いたロゴと同じ位置
+    const mr = $(".loader-mark .mark", loaderEl).getBoundingClientRect();
+    const k = mr.width / 40;
+    const pts = [];
+    const add = (x, y, tone) => {
+      const a = Math.random() * Math.PI * 2;
+      const rr = Math.max(W, H) * (0.35 + Math.random() * 0.45);
+      pts.push({
+        tx: mr.left + x * k,
+        ty: mr.top + y * k,
+        sx: W / 2 + Math.cos(a) * rr * (W / Math.max(W, H)),
+        sy: H / 2 + Math.sin(a) * rr * (H / Math.max(W, H)),
+        d: Math.random() * 0.4,
+        tone,
+      });
+    };
+    const tone = () => (Math.random() < 0.14 ? 2 : Math.random() < 0.32 ? 1 : 0);
+    const jit = () => (Math.random() - 0.5) * 0.9;
+    const n = Math.round(clamp(mr.width / 120, 0.7, 1.3) * 1500);
+    for (let i = 0; i < n * 0.62; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = 17 + jit();
+      add(20 + Math.cos(a) * r, 20 + Math.sin(a) * r, tone());
+    }
+    const seg = (x1, y1, x2, y2, m) => {
+      for (let i = 0; i < m; i++) {
+        const t = Math.random();
+        add(x1 + (x2 - x1) * t + jit(), y1 + (y2 - y1) * t + jit(), tone());
+      }
+    };
+    seg(11, 29, 20, 10, n * 0.14);
+    seg(20, 10, 29, 29, n * 0.14);
+    seg(14.6, 22, 25.4, 22, n * 0.07);
+    for (let i = 0; i < 70; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const r = Math.random() * 2.4;
+      add(20 + Math.cos(a) * r, 10 + Math.sin(a) * r, 1);
+    }
+    const COLORS = ["#eef1f8", "#22d3ee", "#8b5cf6"];
+    const ease = (u) => (u < 0.5 ? 16 * u ** 5 : 1 - (-2 * u + 2) ** 5 / 2);
+    const t0 = performance.now();
+    return new Promise((resolve) => {
+      let markOn = false;
+      let copyOn = false;
+      const tick = (now) => {
+        if (dead) return resolve();
+        const t = (now - t0) / 1000;
+        if (skipped) {
+          ctx.clearRect(0, 0, W, H);
+          loaderEl.classList.add("mark-on", "copy-on");
+          return resolve();
+        }
+        ctx.clearRect(0, 0, W, H);
+        const show = smooth(0, 0.3, t) * (1 - smooth(1.6, 2.15, t));
+        for (let c = 0; c < 3; c++) {
+          ctx.fillStyle = COLORS[c];
+          for (const p of pts) {
+            if (p.tone !== c) continue;
+            const u = clamp((t - 0.1 - p.d) / 1.25);
+            const e = ease(u);
+            ctx.globalAlpha = show * (0.55 + 0.45 * e);
+            const sz = c === 0 ? 1.7 : 2;
+            ctx.fillRect(p.sx + (p.tx - p.sx) * e - sz / 2, p.sy + (p.ty - p.sy) * e - sz / 2, sz, sz);
+          }
+        }
+        ctx.globalAlpha = 1;
+        if (!markOn && t > 1.55) {
+          markOn = true;
+          loaderEl.classList.add("mark-on");
+        }
+        if (!copyOn && t > 1.8) {
+          copyOn = true;
+          loaderEl.classList.add("copy-on");
+        }
+        if (t < 2.2) raf(tick);
+        else ctx.clearRect(0, 0, W, H);
+      };
+      raf(tick);
+      after(3100, resolve);
+      skipP.then(resolve);
+    });
+  }
 
   // ---------- 区画ごとの 3D の置き方 ----------
   const sections = $$(".sec[data-stage]").map((el) => {
@@ -347,19 +562,24 @@ export function start() {
 
   async function run() {
     // 3D の準備を待つ（長くかかっても 15 秒で先へ進み、3D は準備ができしだい出す）
-    await Promise.race([stagePromise, new Promise((r) => after(15000, r))]);
-    if (dead) return;
-    loadTarget = 1;
-    statusEl.textContent = "準備ができました";
-    await waitShown();
-    await new Promise((r) => after(250, r));
+    const ready = Promise.race([stagePromise, new Promise((r) => after(15000, r))]).then(async () => {
+      if (dead) return;
+      loadTarget = 1;
+      statusEl.textContent = "準備ができました";
+      await waitShown();
+      await new Promise((r) => after(250, r));
+    });
+    await Promise.race([Promise.all([ready, openingP]), skipP]);
     if (dead) return;
     loading = false;
-    $("#loader").classList.add("done");
+    loaderEl.classList.add("done");
     body.classList.remove("loading");
     introStart = performance.now();
-    filmStarted = true;
-    playFilm();
+    bigStart = introStart + 450;
+    big?.classList.add("in");
+    // ヒーローの文字は、画面の下のほうにあっても幕が上がったら出す
+    after(350, () => $$(".hero [data-reveal]").forEach((el) => el.classList.add("in")));
+    bigVid?.play().catch(() => {}); // 自動再生できないときは、グラデーションだけで見せる
 
     // ---------- 滑らかなスクロール ----------
     lenis = reduce ? null : new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
@@ -423,7 +643,7 @@ export function start() {
     lastMove = performance.now();
   });
   on(document, "pointerleave", () => (lastMove = -1e9));
-  for (const el of $$("a, button")) {
+  for (const el of $$("a, button, .card")) {
     on(el, "pointerenter", () => cursor.classList.add("hover"));
     on(el, "pointerleave", () => cursor.classList.remove("hover"));
   }
@@ -527,22 +747,22 @@ export function start() {
     pointer.active = now - lastMove < 2500;
     pointer.strength += ((pointer.active ? 1 : 0) - pointer.strength) * (1 - Math.exp(-dt * 4));
 
-    // --- ファーストビューの映像：1 画面ぶんスクロールするあいだに、少し寄りながら薄くなって 3D に替わる ---
+    // --- ファーストビューの幕：1 画面ぶんスクロールするあいだに薄くなって 3D に替わる ---
     const fk = clamp(scrollY / (vh * 0.85));
     const fo = 1 - smooth(0.08, 1, fk);
     if (fo !== filmOpacity) {
       filmOpacity = fo;
       film.style.opacity = fo.toFixed(3);
-      film.style.transform = `scale(${(1 + fk * 0.08).toFixed(4)})`;
       body.classList.toggle("film", fo > 0.5);
       const vis = fo > 0.002;
       if (vis !== filmVisible) {
         filmVisible = vis;
         film.classList.toggle("gone", !vis);
-        if (vis) playFilm();
-        else video.pause();
+        reelEl?.classList.toggle("paused", !vis);
+        if (bigVid && !loading) vis ? bigVid.play().catch(() => {}) : bigVid.pause();
       }
     }
+    if (filmVisible) drawBig(now);
 
     // --- 書く（映像で 3D が完全に隠れている間は、登場の動きを終えたら描くのを休む） ---
     const hidden3D = filmOpacity >= 0.999 && intro >= 1 && !body.classList.contains("sys");
@@ -586,13 +806,7 @@ export function start() {
     clearTimeout(rt);
     rt = setTimeout(() => {
       gl?.resize(innerWidth, innerHeight);
-      // 画面の向きが変わったら、合う方の映像に替える
-      if (useFilm && !video.currentSrc.endsWith(filmSrc())) {
-        film.classList.remove("playing");
-        video.src = filmSrc();
-        video.load();
-        if (filmStarted && filmVisible) video.play().catch(() => {});
-      }
+      layoutBig();
     }, 120);
   });
 
@@ -610,12 +824,20 @@ export function start() {
     canvas.remove();
     director?.dispose();
     if (botsEl) botsEl.textContent = "";
-    video.pause();
-    video.removeAttribute("src");
-    video.load();
-    film.classList.remove("playing", "gone");
+    for (const v of [bigVid, ...reelVideos]) {
+      if (!v) continue;
+      v.pause();
+      v.removeAttribute("src");
+      v.load();
+      v.remove();
+    }
+    bigCv?.remove();
+    big?.classList.remove("live", "in");
+    for (const c of $$(".card")) c.classList.remove("hover", "play");
+    reelEl?.classList.remove("paused");
+    loaderEl.classList.remove("quick", "mark-on", "copy-on", "done");
+    film.classList.remove("gone");
     film.style.opacity = "";
-    film.style.transform = "";
     marquee.innerHTML = marqueeHTML;
     body.classList.remove("loading", "still", "sys", "menu", "film");
   };
