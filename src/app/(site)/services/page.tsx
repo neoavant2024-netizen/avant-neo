@@ -95,15 +95,15 @@ export default function ServicesPage() {
                 </span>
               </h2>
               <p className="svc-sub fade" data-reveal style={d(1)}>
-                {s.subtitle}
+                <Phrase text={s.subtitle} />
               </p>
               <p className="body fade" data-reveal style={d(2)}>
-                {s.body}
+                <Phrase text={s.body} />
               </p>
               <ul className="pts">
                 {s.points.map((pt, k) => (
                   <li key={pt} data-reveal style={d(k)}>
-                    {pt}
+                    <Phrase text={pt} />
                   </li>
                 ))}
               </ul>

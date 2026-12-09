@@ -4,13 +4,14 @@
 // 関節ごとに入れ子の箱（Group）を作り、回す角度だけで歩く・手を振る・手で示す・指さす・跳ねるを表す。
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { makeCanvas } from "../three/canvas.js";
 
 export const ROBOT_HEIGHT = 1.8;
 const STRIDE = 1.15; // 歩幅 2 歩ぶん（足が滑って見えないよう、進んだ距離から歩く速さを決める）
 
 // ガラスの中を走る光の回路（シアン・バイオレット・少しの桃色）
 function circuitTexture(size = 256) {
-  const c = new OffscreenCanvas(size, size);
+  const c = makeCanvas(size, size);
   const g = c.getContext("2d");
   g.fillStyle = "#000";
   g.fillRect(0, 0, size, size);
@@ -373,7 +374,7 @@ export function createRobot(opts = {}) {
 // 足もとの影（ページの上に立って見えるように）
 export function createShadow() {
   const size = 128;
-  const c = new OffscreenCanvas(size, size);
+  const c = makeCanvas(size, size);
   const g = c.getContext("2d");
   const grad = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
   grad.addColorStop(0, "rgba(0,0,0,0.55)");

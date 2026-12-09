@@ -7,7 +7,7 @@
 import Lenis from "lenis";
 import { createDirector } from "./bots/director.js";
 import { createBigText } from "./bigtext.js";
-import { hasFastGL } from "./gl-check.js";
+import { canDrawInWorker, hasFastGL } from "./gl-check.js";
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -19,7 +19,7 @@ const smooth = (a, b, x) => {
 // 3D の舞台を開く。Web Worker で描けるならそちらで、無理ならページ本体で描く
 async function openStage(canvas, opts, onProgress, onInfo) {
   const forceMain = new URLSearchParams(location.search).has("main3d");
-  const workerOK = !forceMain && typeof Worker !== "undefined" && "transferControlToOffscreen" in HTMLCanvasElement.prototype;
+  const workerOK = !forceMain && canDrawInWorker();
   if (workerOK) {
     const worker = new Worker(new URL("./three/worker.ts", import.meta.url));
     const off = canvas.transferControlToOffscreen();

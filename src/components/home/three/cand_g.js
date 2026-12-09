@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { rng, JP_FONT } from "./common2.js";
 import { glowSprite } from "./common.js";
+import { makeCanvas } from "./canvas.js";
 
 const L = 5; // 層の数
 const G = 4; // 1 層の言葉の並び（4×4）
@@ -18,7 +19,7 @@ const WORDS = ["AI", "Web", "データ", "業務", "改善", "自動化", "分�
 // 層の板に刻む模様。赤＝いつも見える線、緑だけの部分＝答えが出たときだけ光る文字
 function plateCanvas(layer) {
   const S = 1024;
-  const c = new OffscreenCanvas(S, S);
+  const c = makeCanvas(S, S);
   const g = c.getContext("2d");
   g.fillStyle = "#000";
   g.fillRect(0, 0, S, S);

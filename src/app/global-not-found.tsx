@@ -6,6 +6,7 @@ import "@/styles/avant.css";
 import "@/styles/pages.css";
 import { Mark, ScreenDecor } from "@/components/chrome/Chrome";
 import { site } from "@/lib/site";
+import { Phrase } from "@/lib/phrase";
 
 export const metadata: Metadata = {
   title: `ページが見つかりません | ${site.name}`,
@@ -32,8 +33,12 @@ export default function GlobalNotFound() {
                 404
               </p>
               <div className="ph-foot">
-                <h1 className="ph-title sans">お探しのページが見つかりませんでした</h1>
-                <p className="lead">URL が変わったか、ページが削除された可能性があります。</p>
+                <h1 className="ph-title sans">
+                  <Phrase text="お探しのページが見つかりませんでした" />
+                </h1>
+                <p className="lead">
+                  <Phrase text="URL が変わったか、ページが削除された可能性があります。" />
+                </p>
               </div>
               <div className="actions">
                 <a href="/" className="btn btn-primary">

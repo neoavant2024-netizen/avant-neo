@@ -160,7 +160,9 @@ export default function ContactForm() {
         <i className="arw">→</i>
       </button>
 
-      <p className="cf-note">※ 送信内容は {site.email} 宛に送信されます。</p>
+      <p className="cf-note">
+        ※ 送信内容は<wbr /> {site.email} <wbr />宛に<wbr />送信されます。
+      </p>
     </form>
   );
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ContactCta, PageHero, PageShell } from "@/components/site/PageParts";
 import { news } from "@/lib/site";
+import { Phrase } from "@/lib/phrase";
 
 export function generateStaticParams() {
   return news.map((n) => ({ slug: n.slug }));
@@ -37,7 +38,9 @@ export default async function NewsDetail({ params }: { params: Promise<{ slug: s
       <section className="sec article" data-name="ARTICLE">
         <div className="wrap">
           <div className="art-body fade" data-reveal>
-            <p>{item.body}</p>
+            <p>
+              <Phrase text={item.body} />
+            </p>
           </div>
           <a className="more back" href="/news/">
             <i>←</i>お知らせ一覧へ

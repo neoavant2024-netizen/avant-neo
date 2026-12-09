@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { circuitCanvas, glowSprite } from "./common.js";
+import { makeCanvas } from "./canvas.js";
 
 // 回路の模様（白黒の型）に、中心から外へ広がる光の波を走らせる材質
 function flowMaterial(mask, { radius = 0.5, base = 0.28, falloff = 0.0, speed = 0.35 } = {}) {
@@ -51,7 +52,7 @@ function flowMaterial(mask, { radius = 0.5, base = 0.28, falloff = 0.0, speed = 
 function boardCanvas(size, planeSize, seed = 3) {
   let s = seed;
   const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  const c = new OffscreenCanvas(size, size);
+  const c = makeCanvas(size, size);
   const g = c.getContext("2d");
   g.fillStyle = "#000";
   g.fillRect(0, 0, size, size);

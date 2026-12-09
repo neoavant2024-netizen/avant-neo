@@ -4,7 +4,7 @@
 import Lenis from "lenis";
 import { createBigText } from "../home/bigtext.js";
 import { createDirector } from "../home/bots/director.js";
-import { hasFastGL } from "../home/gl-check.js";
+import { canDrawInWorker, hasFastGL } from "../home/gl-check.js";
 import { PAGE_SCRIPTS } from "./robot-script.js";
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -15,7 +15,7 @@ const smooth = (a, b, x) => {
 
 // ロボットを描く場所を開く。Web Worker で描けるならそちらで、無理ならページ本体で描く
 async function openBots(canvas, o) {
-  const workerOK = typeof Worker !== "undefined" && "transferControlToOffscreen" in HTMLCanvasElement.prototype;
+  const workerOK = canDrawInWorker();
   if (workerOK) {
     const worker = new Worker(new URL("../home/bots/worker.ts", import.meta.url));
     const off = canvas.transferControlToOffscreen();

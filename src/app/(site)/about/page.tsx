@@ -57,7 +57,7 @@ export default function AboutPage() {
               </span>
               <span className="ln">
                 <span style={d(1)}>
-                  <b className="grad">データとクリエイティブ</b>で<wbr />
+                  <b className="grad">データと<wbr />クリエイティブ</b>で<wbr />
                   顧客との絆を<wbr />
                   デザインする
                 </span>

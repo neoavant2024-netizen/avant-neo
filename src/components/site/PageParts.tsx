@@ -103,7 +103,7 @@ export function PageHero({
           </div>
           {lead && (
             <p className="lead fade" data-reveal style={d(title.length)}>
-              {lead}
+              <Phrase text={lead} />
             </p>
           )}
         </div>
@@ -148,9 +148,9 @@ export function ContactCta() {
           </span>
         </h2>
         <p className="body center fade" data-reveal style={d(2)}>
-          生成AI・マーケティング・WEB戦略のご相談はお気軽に。
+          <Phrase text="生成AI・マーケティング・WEB戦略のご相談はお気軽に。" />
           <br />
-          貴社の課題に合わせた最適なアプローチをご提案します。
+          <Phrase text="貴社の課題に合わせた最適なアプローチをご提案します。" />
         </p>
         <div className="actions center fade" data-reveal style={d(3)}>
           <a href="/contact/" className="btn btn-primary btn-lg magnetic">

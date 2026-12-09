@@ -1,6 +1,7 @@
 // トップページの 3D の共通部分（乱数・ノイズ・日本語の札）
 // ページ（DOM）に触らず three.js だけで作る（Web Worker でもページ本体でも同じように動く）
 import * as THREE from "three";
+import { makeCanvas } from "./canvas.js";
 
 // 決まった乱数（同じ形を毎回作る）
 export function rng(seed) {
@@ -45,11 +46,11 @@ export const JP_FONT = '"Noto Sans JP","Hiragino Sans","Yu Gothic UI","Meiryo",s
 // 文字の札（物体認識のラベルなど）
 export function labelSprite(text, { color = "#ff7ad9", height = 0.16, bg = "rgba(8,10,24,0.72)" } = {}) {
   const fs = 44;
-  const c0 = new OffscreenCanvas(8, 8).getContext("2d");
+  const c0 = makeCanvas(8, 8).getContext("2d");
   c0.font = `700 ${fs}px ${JP_FONT}`;
   const w = Math.ceil(c0.measureText(text).width) + 36;
   const hgt = fs + 26;
-  const c = new OffscreenCanvas(w, hgt);
+  const c = makeCanvas(w, hgt);
   const g = c.getContext("2d");
   g.fillStyle = bg;
   g.fillRect(0, 0, w, hgt);

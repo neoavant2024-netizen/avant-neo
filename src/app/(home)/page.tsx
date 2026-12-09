@@ -6,6 +6,7 @@ import { Fragment, type CSSProperties } from "react";
 import HomeRuntime from "@/components/home/HomeRuntime";
 import { Cursor, Mark, ScreenDecor, SiteFooter, SiteHeader } from "@/components/chrome/Chrome";
 import { news, pillars, services, site } from "@/lib/site";
+import { Phrase } from "@/lib/phrase";
 
 // 文字が順番に出るときの遅れ（何番目か）
 const d = (n: number) => ({ "--d": n }) as CSSProperties;
@@ -114,7 +115,7 @@ export default function Home() {
                 <span className="ln"><span style={d(0)}>AIとテクノロジーで</span></span>
                 <span className="ln"><span style={d(1)}>ビジネスを次の時代へ</span></span>
               </h1>
-              <p className="lead fade" data-reveal style={d(2)}>{site.description}</p>
+              <p className="lead fade" data-reveal style={d(2)}><Phrase text={site.description} /></p>
             </div>
           </div>
         </section>
@@ -200,7 +201,7 @@ export default function Home() {
                     <span className="p-no">{p.no}</span>
                     <div>
                       <h3>{p.title}</h3>
-                      <p className="p-desc">{p.desc}</p>
+                      <p className="p-desc"><Phrase text={p.desc} /></p>
                       <p className="tags">{p.tags.map((t) => <span key={t}>{t}</span>)}</p>
                     </div>
                   </li>
@@ -259,8 +260,8 @@ export default function Home() {
                     </button>
                     <div className="svc-body">
                       <div>
-                        <p>{s.body}</p>
-                        <ul>{s.points.map((pt) => <li key={pt}>{pt}</li>)}</ul>
+                        <p><Phrase text={s.body} /></p>
+                        <ul>{s.points.map((pt) => <li key={pt}><Phrase text={pt} /></li>)}</ul>
                       </div>
                     </div>
                   </li>
@@ -283,7 +284,7 @@ export default function Home() {
                   <a href={`/news/${n.slug}/`}>
                     <time dateTime={n.date}>{n.date}</time>
                     <span className="cat">{n.category}</span>
-                    <span className="ttl">{n.title}</span>
+                    <span className="ttl"><Phrase text={n.title} /></span>
                     <i>→</i>
                   </a>
                 </li>

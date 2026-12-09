@@ -25,7 +25,7 @@
 .ph-foot .lead { margin: 0; max-width: 32em; font-size: clamp(13px, 0.95vw, 15px); line-height: 2; padding-bottom: 0.4em; }
 .ph-meta { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; font-family: var(--mono); font-size: 12.5px; color: var(--muted); opacity: 0; transition: opacity 1s var(--ease) 0.2s; }
 .ph-meta.in { opacity: 1; }
-.cat { font-family: var(--sans); font-size: 11.5px; border: 1px solid var(--line2); border-radius: 999px; padding: 2px 12px; color: var(--muted); }
+.cat { font-family: var(--sans); font-size: 12px; border: 1px solid var(--line2); border-radius: 999px; padding: 2px 12px; color: var(--muted); }
 
 /* ---- 区画の見出し ---- */
 .sec-head .headline { margin-top: 22px; }
@@ -157,6 +157,8 @@
 
 /* ---- スマホ ---- */
 @media (max-width: 900px) {
+  /* 左下の区画の表示は、画面に固定されていて本文に重なるので、文章を読むページのスマホでは出さない */
+  .hud { display: none; }
   .page-hero { --big-fs: 16.4vw; min-height: 76svh; padding: 100px 0 52px; }
   .ph-bg { background-image: url(/home/still-sp.webp); background-position: 50% 0; opacity: 0.42;
     -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 92%); mask-image: linear-gradient(to bottom, #000 40%, transparent 92%); }
@@ -184,6 +186,15 @@
   .cf-submit { justify-self: stretch; justify-content: center; }
   .office-map { aspect-ratio: 1; }
 }
+/* スマホを横にしたとき（高さの低い画面）：大きな英字を画面の高さに合わせ、見出しと説明文を横に並べて最初の画面に収める。
+   1 列になった絵と地図は、正方形だと画面の 2 倍以上の高さになるので横長にする */
+@media (max-height: 520px) and (orientation: landscape) {
+  .page-hero { --big-fs: min(16.4vw, 26svh); min-height: 100svh; padding: 80px 0 26px; }
+  .crumb { margin-bottom: 8px; }
+  .ph-foot { flex-direction: row; align-items: flex-end; gap: 32px; margin-top: 12px; }
+  .ph-foot .lead { padding-right: 0; max-width: 30em; }
+  .svc-img, .office-map { aspect-ratio: 16 / 9; }
+}
 @media (prefers-reduced-motion: reduce) {
   .ph-bg, .track.auto { animation: none; }
   .svc-img::after { display: none; }
@@ -195,4 +206,3 @@
 body.plain, body.plain a, body.plain button { cursor: revert; }
 
 /* 語の切れ目（<wbr>）でだけ改行する見出し・一覧の題名 */
-.si-t, .biz-t, .news-sec .ttl { word-break: keep-all; overflow-wrap: anywhere; }

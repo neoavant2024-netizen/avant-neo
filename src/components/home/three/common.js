@@ -1,6 +1,7 @@
 // トップページの 3D の共通部分：照明・映り込み・光の粒・回路の模様
 // どの部品もページ（DOM）に触らず three.js だけで作る（Web Worker でもページ本体でも同じように動く）
 import * as THREE from "three";
+import { makeCanvas } from "./canvas.js";
 
 export const CYAN = new THREE.Color(0x22d3ee);
 export const VIOLET = new THREE.Color(0x8b5cf6);
@@ -51,7 +52,7 @@ export function makeEnv(renderer) {
 
 // 中心が明るく外へ消えていく丸い光
 export function radialTexture(stops, size = 128) {
-  const c = new OffscreenCanvas(size, size);
+  const c = makeCanvas(size, size);
   const g = c.getContext("2d");
   const h = size / 2;
   const grad = g.createRadialGradient(h, h, 0, h, h, h);
@@ -136,7 +137,7 @@ float snoise(vec3 v){
 export function circuitCanvas(size, { mode = "radial", seed = 1, lines = 90, inner = 0.12, outer = 0.48, width = 2 } = {}) {
   let s = seed;
   const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-  const c = new OffscreenCanvas(size, size);
+  const c = makeCanvas(size, size);
   const g = c.getContext("2d");
   g.fillStyle = "#000";
   g.fillRect(0, 0, size, size);

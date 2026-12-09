@@ -93,8 +93,8 @@ body.sys .guides i { background: linear-gradient(to bottom, transparent, rgba(34
   opacity: 0; filter: blur(6px); transition: opacity 1.1s var(--ease), filter 1.1s var(--ease), letter-spacing 1.6s var(--ease), padding 1.6s var(--ease); }
 #loader.copy-on .op-copy { opacity: 1; filter: none; letter-spacing: 0.42em; padding-left: 0.42em; }
 #loader.quick .op-copy, #loader.quick .op-skip { display: none; }
-.loader-status { position: absolute; left: var(--pad); bottom: 40px; font-family: var(--mono); font-size: 11px; color: var(--dim); letter-spacing: 0.08em; }
-.op-skip { position: absolute; right: var(--pad); bottom: 34px; padding: 6px 0; font-size: 11.5px; letter-spacing: 0.24em; color: var(--muted); transition: color 0.3s; }
+.loader-status { position: absolute; left: var(--pad); bottom: 40px; font-family: var(--mono); font-size: 12px; color: var(--dim); letter-spacing: 0.08em; }
+.op-skip { position: absolute; right: var(--pad); bottom: 34px; padding: 6px 0; font-size: 12px; letter-spacing: 0.24em; color: var(--muted); transition: color 0.3s; }
 .op-skip:hover { color: var(--fg); }
 .loader-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); }
 .loader-bar i { display: block; height: 100%; width: 100%; transform-origin: left; transform: scaleX(0); background: linear-gradient(90deg, var(--cyan), var(--violet)); box-shadow: 0 0 12px var(--cyan); }
@@ -106,6 +106,14 @@ body.sys .guides i { background: linear-gradient(to bottom, transparent, rgba(34
 #cursor .ring { width: 38px; height: 38px; border: 1px solid rgba(255, 255, 255, 0.7); transition: width 0.4s var(--ease), height 0.4s var(--ease), background 0.4s; }
 #cursor.hover .ring { width: 74px; height: 74px; background: rgba(255, 255, 255, 0.08); }
 @media (hover: none), (pointer: coarse) { #cursor { display: none; } }
+/* 指で押す機器では、小さなリンクの押せる範囲を、見た目を変えずに広げる（目安は高さ 44px） */
+@media (pointer: coarse) {
+  .f-nav { gap: 0; }
+  .f-nav a { padding-block: 10px; }
+  .f-mail, .crumb a, .prof dd a, .logo, .more, .side-mail, .sys-btn { position: relative; }
+  .f-mail::after, .crumb a::after, .prof dd a::after, .logo::after, .more::after, .side-mail::after, .sys-btn::after, .op-skip::after {
+    content: ""; position: absolute; inset: -14px -6px; }
+}
 @media (hover: hover) and (pointer: fine) { body, a, button { cursor: none; } }
 
 /* ---- ヘッダー ---- */
@@ -155,7 +163,7 @@ body.film .hud-stage, body.film .hud-text { opacity: 0; }
 .hud-bar i { display: block; width: 100%; height: 100%; background: var(--cyan); transform-origin: left; transform: scaleX(0); }
 .hud-stage { color: var(--cyan); }
 .hud-text { max-width: 30em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--dim); letter-spacing: 0.06em; }
-.sys-btn { font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--fg); border: 1px solid var(--line2); border-radius: 999px; padding: 7px 14px; background: rgba(4, 5, 11, 0.5); backdrop-filter: blur(6px); transition: border-color 0.3s, color 0.3s; }
+.sys-btn { font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; color: var(--fg); border: 1px solid var(--line2); border-radius: 999px; padding: 7px 14px; background: rgba(4, 5, 11, 0.5); backdrop-filter: blur(6px); transition: border-color 0.3s, color 0.3s; }
 .sys-btn:hover, body.sys .sys-btn { border-color: var(--cyan); color: var(--cyan); }
 .sys-panel { position: fixed; z-index: 36; right: calc(var(--pad) * 0.6 + 14px); bottom: 78px; width: min(380px, calc(100vw - 40px)); padding: 22px 24px; border: 1px solid rgba(34, 211, 238, 0.35); background: rgba(4, 7, 16, 0.82); backdrop-filter: blur(14px);
   font-size: 12.5px; line-height: 1.75; opacity: 0; transform: translateY(12px); pointer-events: none; transition: opacity 0.4s, transform 0.5s var(--ease); }
@@ -169,11 +177,17 @@ body.sys .sys-panel { opacity: 1; transform: none; pointer-events: auto; }
 
 /* ---- 共通の文字 ---- */
 .sec { position: relative; }
-.eyebrow { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.32em; color: var(--cyan); display: flex; align-items: center; gap: 14px; text-transform: uppercase; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.32em; color: var(--cyan); display: flex; align-items: center; gap: 14px; text-transform: uppercase; }
 .eyebrow::before { content: ""; width: 34px; height: 1px; background: currentColor; box-shadow: 0 0 8px currentColor; }
 .eyebrow.center { justify-content: center; }
 .eyebrow[data-reveal] { opacity: 0; transition: opacity 0.5s; }
 .eyebrow[data-reveal].in { opacity: 1; }
+/* 語の切れ目の印（<wbr>。lib/phrase.tsx が入れる）のある文章は、印の所でだけ改行する。印のない文章はふつうに折り返す
+   iPhone の Safari は word-break: auto-phrase に対応しておらず、印がないと語の途中で改行するため */
+:is(p, li, dd, span, a, h1, h2, h3):has(> wbr) { word-break: keep-all; overflow-wrap: anywhere; }
+/* 段落と箇条書きは、語が 1 行に収まらないときだけ語の中で折り返す。
+   text-wrap: pretty は使わない（Safari が最後の行を整えるときに、語の途中で改行してしまうため） */
+:is(p, li, dd):has(> wbr) { overflow-wrap: break-word; }
 .headline { font-family: var(--display); font-weight: 700; font-size: clamp(2.2rem, 5.4vw, 4.9rem); line-height: 1.2; letter-spacing: 0.01em; margin-top: 30px; word-break: keep-all; overflow-wrap: anywhere; }
 .headline.h2 { font-size: clamp(1.9rem, 4.1vw, 3.6rem); line-height: 1.32; }
 .headline.sm { font-size: clamp(1.7rem, 3vw, 2.6rem); }
@@ -269,7 +283,7 @@ li[data-reveal].in, .tag[data-reveal].in, .rinen-box[data-reveal].in { opacity: 
 .pillars h3 { font-size: clamp(19px, 1.6vw, 23px); margin-top: 6px; line-height: 1.5; }
 .p-desc { margin-top: 12px; font-size: 14.5px; color: var(--muted); line-height: 2; }
 .tags { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
-.tags span { font-size: 11.5px; padding: 3px 12px; border: 1px solid var(--line2); border-radius: 999px; color: var(--fg); }
+.tags span { font-size: 12px; padding: 3px 12px; border: 1px solid var(--line2); border-radius: 999px; color: var(--fg); }
 
 /* ---- ⑦ 数字 ---- */
 .stats { padding: 18vh 0; }
@@ -330,7 +344,7 @@ li[data-reveal].in, .tag[data-reveal].in, .rinen-box[data-reveal].in { opacity: 
 .news-list a { display: grid; grid-template-columns: 140px 110px 1fr 30px; align-items: center; gap: 16px; padding: 26px 8px; border-top: 1px solid var(--line); transition: background 0.4s, padding 0.5s var(--ease); }
 .news-list a:hover { background: rgba(34, 211, 238, 0.05); padding-left: 20px; }
 .news-list time { font-family: var(--mono); font-size: 13px; color: var(--muted); }
-.news-list .cat { font-size: 11.5px; border: 1px solid var(--line2); border-radius: 999px; padding: 2px 12px; width: fit-content; color: var(--muted); }
+.news-list .cat { font-size: 12px; border: 1px solid var(--line2); border-radius: 999px; padding: 2px 12px; width: fit-content; color: var(--muted); }
 .news-list .ttl { font-size: 15px; }
 .news-list a i { font-style: normal; color: var(--muted); transition: transform 0.5s var(--ease), color 0.3s; }
 .news-list a:hover i { transform: translateX(5px); color: var(--cyan); }
@@ -350,7 +364,7 @@ li[data-reveal].in, .tag[data-reveal].in, .rinen-box[data-reveal].in { opacity: 
 .f-office .f-h + p { margin-bottom: 14px; }
 .f-nav { display: grid; gap: 6px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.16em; color: var(--muted); }
 .f-nav a:hover { color: var(--cyan); }
-.copy { margin-top: 64px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.1em; color: var(--dim); }
+.copy { margin-top: 64px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.1em; color: var(--dim); }
 
 /* ---- スマホ ---- */
 @media (max-width: 900px) {
@@ -398,6 +412,8 @@ li[data-reveal].in, .tag[data-reveal].in, .rinen-box[data-reveal].in { opacity: 
   .hero { --card-h: clamp(190px, calc(100svh - 372px), 460px); }
   .hero-foot .lead { display: none; }
 }
+/* スマホを横にしたときは、左下・右下の表示が文章に重なるので隠す */
+@media (max-height: 520px) and (orientation: landscape) { .hud { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .reel-track { animation: none; }
   .reel, .big { transition: none !important; transform: none !important; opacity: 1 !important; }

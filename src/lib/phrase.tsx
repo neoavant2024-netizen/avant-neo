@@ -6,15 +6,29 @@ import { loadDefaultJapaneseParser } from "budoux";
 
 const parser = loadDefaultJapaneseParser();
 
-// BudouX が 1 語として扱う長いカタカナ語の、改行してよい位置（| の所）。「・」の後ろも改行してよい
-const EXTRA = ["インフルエンサー|マーケティング", "アウトバウンド|マーケティング", "プロダクション|運営"];
+// BudouX が 1 語として扱う長い語の、改行してよい位置（| の所）。「・」「／」「/」の後ろも改行してよい
+const EXTRA = [
+  "インフルエンサー|マーケティング",
+  "アウトバウンド|マーケティング",
+  "マーケティング|運用",
+  "配信|プロダクション",
+  "WEBコンテンツ|制作",
+];
 const CUT = "|";
+// 改行させない印（U+2060。見えない）。ブラウザは keep-all でも、かっこの前後と「／」の前では改行してしまうため、
+// 語のまとまりの中のかっこ（「販売(ライブコマース)」「(EC)の」「”使える”よう」など）と「／」の前に入れて止める
+const WJ = "\u2060";
+const glue = (q: string) =>
+  q
+    .replace(/(?<=.)([(（「『“])/g, `${WJ}$1`)
+    .replace(/([)）」』”])(?=.)/g, `$1${WJ}`)
+    .replace(/(?<=.)([／/])/g, `${WJ}$1`);
 
 export function Phrase({ text }: { text: string }) {
   const parts = parser.parse(text).flatMap((p) => {
-    let q = p.replace(/・(?=.)/g, `・${CUT}`);
+    let q = p.replace(/([・／/])(?=.)/g, `$1${CUT}`);
     for (const e of EXTRA) q = q.split(e.replace("|", "")).join(e);
-    return q.split(CUT).filter(Boolean);
+    return q.split(CUT).filter(Boolean).map(glue);
   });
   return (
     <>

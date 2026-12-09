@@ -12,3 +12,19 @@ export function hasFastGL() {
     return false;
   }
 }
+
+// 作業場（Web Worker）で 3D を描けるか
+// 描画面を作業場へ渡せても、作業場の中で WebGL2 を使えないブラウザがある（iOS 16.4〜16.x の Safari など）。
+// そのときはページ本体で描く
+export function canDrawInWorker() {
+  try {
+    if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined") return false;
+    if (!("transferControlToOffscreen" in HTMLCanvasElement.prototype)) return false;
+    const gl = new OffscreenCanvas(1, 1).getContext("webgl2");
+    if (!gl) return false;
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
