@@ -1,54 +1,17 @@
+// トップページ以外のページの外枠
+// 見た目はトップページと同じ指定（styles/avant.css）に、ほかのページだけで使う指定（styles/pages.css）を足す。
+// トップページは (home) に別の外枠を持つ。行き来するとページ全体を読み直す。
 import type { Metadata } from "next";
-import { Outfit, Zen_Kaku_Gothic_New, JetBrains_Mono } from "next/font/google";
-import "../globals.css";
+import "@/styles/avant.css";
+import "@/styles/pages.css";
 import { baseMetadata } from "@/lib/metadata";
-import SmoothScroll from "@/components/SmoothScroll";
-import MotionBackground from "@/components/MotionBackground";
-import MouseSpotlight from "@/components/MouseSpotlight";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer";
 
-// Outfit は可変フォント（weight 軸）。weight 未指定で可変版を読み込み、
-// font-variation-settings によるキネティックなウェイト変化を可能にする。
-const sansLatin = Outfit({
-  variable: "--font-sans-latin",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-const jp = Zen_Kaku_Gothic_New({
-  variable: "--font-jp",
-  subsets: ["latin"],
-  weight: ["400", "500", "700", "900"],
-  display: "swap",
-});
-
-const mono = JetBrains_Mono({
-  variable: "--font-mono-latin",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-// トップページ以外のページの外枠（トップページは (home) に別の外枠を持つ。行き来するとページ全体を読み直す）
 export const metadata: Metadata = baseMetadata;
 
-export default function RootLayout({
-  children,
-}: Readonly<{ children: React.ReactNode }>) {
+export default function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="ja"
-      className={`${sansLatin.variable} ${jp.variable} ${mono.variable} h-full`}
-    >
-      <body className="flex min-h-full flex-col bg-[var(--color-bg)]">
-        <MotionBackground />
-        <SmoothScroll>
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </SmoothScroll>
-        <MouseSpotlight />
-      </body>
+    <html lang="ja">
+      <body>{children}</body>
     </html>
   );
 }

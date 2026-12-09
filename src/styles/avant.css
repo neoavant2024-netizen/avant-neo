@@ -1,4 +1,4 @@
-/* 株式会社アヴァント トップページ
+/* 株式会社アヴァント サイト共通の見た目（トップページの区画の指定もここ。ほかのページだけの指定は pages.css）
    黒地に細い罫線、計器のような小さな表示、大きな見出し、広い余白。背景の 3D が主役で、文章はその上に静かに重なる */
 :root {
   --bg: #04050b;
@@ -118,6 +118,10 @@ body.sys .guides i { background: linear-gradient(to bottom, transparent, rgba(34
 .nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px; background: var(--cyan); transform: scaleX(0); transform-origin: right; transition: transform 0.5s var(--ease); }
 .nav a:hover::after { transform: scaleX(1); transform-origin: left; }
 .nav a:hover small { color: var(--cyan); }
+/* いま見ているページ */
+.nav a[aria-current="page"]::after { transform: scaleX(1); }
+.nav a[aria-current="page"] small { color: var(--cyan); }
+.site-header .btn[aria-current="page"] { border-color: var(--cyan); color: var(--cyan); }
 .menu-btn { display: none; width: 44px; height: 44px; position: relative; margin-left: auto; }
 .menu-btn i { position: absolute; left: 10px; right: 10px; height: 1px; background: var(--fg); transition: transform 0.4s var(--ease); }
 .menu-btn i:first-child { top: 18px; }

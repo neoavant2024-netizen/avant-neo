@@ -6,6 +6,8 @@
 // Web Worker で描けないブラウザではページ本体で描き、GPU のない環境（CPU だけで描く仕組みしかない）では静止画にする。
 import Lenis from "lenis";
 import { createDirector } from "./bots/director.js";
+import { createBigText } from "./bigtext.js";
+import { hasFastGL } from "./gl-check.js";
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -13,21 +15,6 @@ const smooth = (a, b, x) => {
   const t = clamp((x - a) / (b - a));
   return t * t * (3 - 2 * t);
 };
-
-// GPU で WebGL2 が使えるか（CPU だけで描く代わりの仕組みしかない環境では、3D を出さない）
-function hasFastGL() {
-  try {
-    const c = document.createElement("canvas");
-    const gl = c.getContext("webgl2", { failIfMajorPerformanceCaveat: true });
-    if (!gl) return false;
-    const info = gl.getExtension("WEBGL_debug_renderer_info");
-    const name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
-    gl.getExtension("WEBGL_lose_context")?.loseContext();
-    return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(name);
-  } catch {
-    return false;
-  }
-}
 
 // 3D の舞台を開く。Web Worker で描けるならそちらで、無理ならページ本体で描く
 async function openStage(canvas, opts, onProgress, onInfo) {
@@ -176,121 +163,9 @@ export function start() {
     }
   }
 
-  // 大きな英字：文字の形で切り抜いた中に、映像と色のグラデーションを重ねて流す（描くのは 2D の描画面。30 コマ/秒まで）
-  const big = $("[data-big]");
-  const useBig = !reduce && !!big;
-  let bigCv = null;
-  let bigCtx = null;
-  let bigOff = null;
-  let bigOffCtx = null;
-  let bigVid = null;
-  let bigWords = [];
-  let bigFont = "";
-  let bigW = 0;
-  let bigH = 0;
-  let bigDpr = 1;
-  let bigGrad = null;
-  let bigLast = 0;
-  let bigStart = Infinity; // 読み込みの幕が上がってから、左から右へ現れる
-  let bigDrawn = false;
-  if (useBig) {
-    bigCv = document.createElement("canvas");
-    bigCv.setAttribute("aria-hidden", "true");
-    big.appendChild(bigCv);
-    bigCtx = bigCv.getContext("2d");
-    bigOff = document.createElement("canvas");
-    bigOffCtx = bigOff.getContext("2d");
-    if (!saveData) {
-      bigVid = document.createElement("video");
-      bigVid.muted = true;
-      bigVid.loop = true;
-      bigVid.playsInline = true;
-      bigVid.preload = "auto";
-      bigVid.src = "/home/reel/big.mp4";
-    }
-    big.classList.add("live");
-    layoutBig();
-    document.fonts?.ready.then(() => !dead && layoutBig());
-  }
-  function layoutBig() {
-    if (!bigCtx) return;
-    const r = big.getBoundingClientRect();
-    const cs = getComputedStyle(big);
-    const fs = parseFloat(cs.fontSize);
-    const pad = Math.round(fs * 0.3);
-    bigW = Math.ceil(r.width + pad * 2);
-    bigH = Math.ceil(r.height + pad * 2);
-    bigDpr = Math.min(2, devicePixelRatio || 1);
-    bigCv.width = Math.round(bigW * bigDpr);
-    bigCv.height = Math.round(bigH * bigDpr);
-    Object.assign(bigCv.style, { left: `${-pad}px`, top: `${-pad}px`, width: `${bigW}px`, height: `${bigH}px` });
-    // 中身（映像＋グラデーション）は半分の細かさで十分
-    bigOff.width = Math.max(1, Math.round(bigW * bigDpr * 0.5));
-    bigOff.height = Math.max(1, Math.round(bigH * bigDpr * 0.5));
-    const g = bigOffCtx.createLinearGradient(0, 0, bigOff.width, bigOff.height * 0.6);
-    g.addColorStop(0, "#1b8ea3");
-    g.addColorStop(0.35, "#3f4fb8");
-    g.addColorStop(0.65, "#6a3fb0");
-    g.addColorStop(1, "#a8448f");
-    bigGrad = g;
-    bigFont = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
-    bigCtx.font = bigFont;
-    if ("letterSpacing" in bigCtx) bigCtx.letterSpacing = cs.letterSpacing;
-    const capH = bigCtx.measureText("H").actualBoundingBoxAscent || fs * 0.7;
-    bigWords = $$(".w", big).map((w) => {
-      const q = w.getBoundingClientRect();
-      const text = w.textContent;
-      const mw = bigCtx.measureText(text).width || 1;
-      return { text, x: q.left - r.left + pad, y: q.top - r.top + pad + q.height / 2 + capH / 2, sx: q.width / mw };
-    });
-    bigDrawn = false;
-  }
-  function drawBig(now) {
-    if (!bigCtx || !bigWords.length) return;
-    const rv = clamp((now - bigStart) / 1700);
-    if (rv <= 0) return;
-    const playing = bigVid && bigVid.readyState >= 2 && !bigVid.paused;
-    // 現れ終わって映像も止まっているなら、描き直さない
-    if (rv >= 1 && !playing && bigDrawn) return;
-    if (now - bigLast < 33 && rv >= 1) return;
-    bigLast = now;
-    bigDrawn = rv >= 1;
-    // 中身：グラデーションの上に映像を「スクリーン」で重ね、映像の明るい光だけが浮かぶようにする
-    const ow = bigOff.width;
-    const oh = bigOff.height;
-    bigOffCtx.globalCompositeOperation = "source-over";
-    bigOffCtx.fillStyle = bigGrad;
-    bigOffCtx.fillRect(0, 0, ow, oh);
-    if (bigVid && bigVid.readyState >= 2) {
-      const vw = bigVid.videoWidth || 16;
-      const vh = bigVid.videoHeight || 9;
-      const k = Math.max(ow / vw, oh / vh);
-      bigOffCtx.globalCompositeOperation = "screen";
-      bigOffCtx.drawImage(bigVid, (ow - vw * k) / 2, (oh - vh * k) / 2, vw * k, vh * k);
-    }
-    // 文字の形で切り抜く（左から右へ現れる）
-    const e = 1 - Math.pow(1 - rv, 3);
-    const ctx = bigCtx;
-    ctx.setTransform(bigDpr, 0, 0, bigDpr, 0, 0);
-    ctx.globalCompositeOperation = "source-over";
-    ctx.clearRect(0, 0, bigW, bigH);
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, bigW * e, bigH);
-    ctx.clip();
-    ctx.font = bigFont;
-    ctx.fillStyle = "#fff";
-    for (const w of bigWords) {
-      ctx.save();
-      ctx.translate(w.x, w.y);
-      ctx.scale(w.sx, 1);
-      ctx.fillText(w.text, 0, 0);
-      ctx.restore();
-    }
-    ctx.globalCompositeOperation = "source-in";
-    ctx.drawImage(bigOff, 0, 0, bigW, bigH);
-    ctx.restore();
-  }
+  // 大きな英字：文字の形で切り抜いた中に、映像と色のグラデーションを重ねて流す（bigtext.js）
+  const bigEl = $("[data-big]");
+  const big = !reduce && bigEl ? createBigText(bigEl, { video: saveData ? null : "/home/reel/big.mp4" }) : null;
 
   // ---------- 読み込み中の表示 ----------
   const barEl = $("[data-bar]");
@@ -575,11 +450,11 @@ export function start() {
     loaderEl.classList.add("done");
     body.classList.remove("loading");
     introStart = performance.now();
-    bigStart = introStart + 450;
-    big?.classList.add("in");
+    bigEl?.classList.add("in");
+    big?.start(introStart + 450);
     // ヒーローの文字は、画面の下のほうにあっても幕が上がったら出す
     after(350, () => $$(".hero [data-reveal]").forEach((el) => el.classList.add("in")));
-    bigVid?.play().catch(() => {}); // 自動再生できないときは、グラデーションだけで見せる
+    big?.play(); // 自動再生できないときは、グラデーションだけで見せる
 
     // ---------- 滑らかなスクロール ----------
     lenis = reduce ? null : new Lenis({ lerp: 0.085, wheelMultiplier: 0.9 });
@@ -759,10 +634,10 @@ export function start() {
         filmVisible = vis;
         film.classList.toggle("gone", !vis);
         reelEl?.classList.toggle("paused", !vis);
-        if (bigVid && !loading) vis ? bigVid.play().catch(() => {}) : bigVid.pause();
+        if (big && !loading) vis ? big.play() : big.pause();
       }
     }
-    if (filmVisible) drawBig(now);
+    if (filmVisible) big?.draw(now);
 
     // --- 書く（映像で 3D が完全に隠れている間は、登場の動きを終えたら描くのを休む） ---
     const hidden3D = filmOpacity >= 0.999 && intro >= 1 && !body.classList.contains("sys");
@@ -806,7 +681,7 @@ export function start() {
     clearTimeout(rt);
     rt = setTimeout(() => {
       gl?.resize(innerWidth, innerHeight);
-      layoutBig();
+      big?.layout();
     }, 120);
   });
 
@@ -824,15 +699,14 @@ export function start() {
     canvas.remove();
     director?.dispose();
     if (botsEl) botsEl.textContent = "";
-    for (const v of [bigVid, ...reelVideos]) {
-      if (!v) continue;
+    for (const v of reelVideos) {
       v.pause();
       v.removeAttribute("src");
       v.load();
       v.remove();
     }
-    bigCv?.remove();
-    big?.classList.remove("live", "in");
+    big?.dispose();
+    bigEl?.classList.remove("in");
     for (const c of $$(".card")) c.classList.remove("hover", "play");
     reelEl?.classList.remove("paused");
     loaderEl.classList.remove("quick", "mark-on", "copy-on", "done");

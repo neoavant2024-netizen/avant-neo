@@ -26,9 +26,11 @@ const CHAT = ["アヴァントの案内ロボットです", "この体はコー�
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 /**
- * @param {{ layer: HTMLElement, small: boolean, onHover?: (on: boolean) => void }} o
+ * @param {{ layer: HTMLElement, small: boolean, onHover?: (on: boolean) => void, script?: Record<string, any>, smallQuiet?: boolean }} o
+ *   script は区画の名前ごとの台本（省くとトップページの台本）。
+ *   smallQuiet はスマホで一度も話さない（最初の区画で手を振るだけ。台本の sm があれば、スマホではそれをする）。ほかのページで使う
  */
-export function createDirector({ layer, small, onHover = () => {} }) {
+export function createDirector({ layer, small, onHover = () => {}, script = SCRIPT, smallQuiet = false }) {
   let W = innerWidth;
   let H = innerHeight;
   const size = () => (small ? Math.min(92, Math.max(76, H * 0.1)) : Math.min(190, Math.max(120, H * 0.19)));
@@ -219,8 +221,9 @@ export function createDirector({ layer, small, onHover = () => {} }) {
   let section = "";
   let pending = "";
   let pendingT = 0;
+  let cued = 0;
   function cue(name) {
-    const sc = SCRIPT[name];
+    const sc = script[name];
     if (!sc) return;
     let g = guide();
     if (!g || g.gone) {
@@ -231,7 +234,8 @@ export function createDirector({ layer, small, onHover = () => {} }) {
     const x = small ? W - 46 : W * sc.x;
     // スマホの最後の区画は、お問合せのボタンに吹き出しが重なるので、話さずに手を振るだけ
     // スマホは最初の区画と最後の区画では話さない（吹き出しが見出しやボタンに重なるため）
-    const quiet = small && (name === "CONTACT" ? [["wave", 3], ["jump"]] : name === "HOME" ? [["wave", 2.8]] : null);
+    const quiet = small && (smallQuiet ? (cued === 0 ? [["wave", 2.8]] : (sc.sm ?? [])) : name === "CONTACT" ? [["wave", 3], ["jump"]] : name === "HOME" ? [["wave", 2.8]] : null);
+    cued++;
     const acts = (quiet || sc.acts).map((act) => [...act]);
     // 最初のひとことは、歩き出すと同時に出す（着くまで待たせない）
     const q = [];

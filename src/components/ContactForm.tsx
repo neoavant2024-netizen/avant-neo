@@ -6,8 +6,8 @@ import { site, contactAccessKey } from "@/lib/site";
 type Fields = { name: string; email: string; subject: string; message: string };
 type Status = "idle" | "sending" | "sent" | "error";
 
-const field =
-  "w-full rounded-xl border border-[var(--color-border)] bg-[color-mix(in_srgb,var(--color-bg-soft)_80%,transparent)] px-4 py-3.5 text-sm outline-none transition-colors placeholder:text-[var(--color-fg-dim)] focus:border-[var(--color-cyan)]";
+// 見た目は styles/pages.css の .cf（細い線の入力欄）
+const field = "cf-input";
 
 export default function ContactForm() {
   const [f, setF] = useState<Fields>({
@@ -83,12 +83,10 @@ export default function ContactForm() {
 
   if (status === "sent") {
     return (
-      <div className="hero-fade rounded-2xl border border-[color-mix(in_srgb,var(--color-cyan)_30%,var(--color-border))] bg-[color-mix(in_srgb,var(--color-surface)_50%,transparent)] px-8 py-12 text-center backdrop-blur-md">
-        <div className="text-gradient-sweep glow-gradient mx-auto text-4xl font-bold">
-          ✓
-        </div>
-        <h3 className="mt-4 text-xl font-bold">送信が完了しました</h3>
-        <p className="mt-3 text-sm leading-7 text-[var(--color-fg-muted)]">
+      <div className="cf-done">
+        <p className="cf-done-mark grad">✓</p>
+        <h3>送信が完了しました</h3>
+        <p>
           お問合せいただきありがとうございます。
           <br />
           内容を確認のうえ、担当者よりご連絡いたします。
@@ -98,23 +96,17 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-6">
-      <div className="grid gap-6 sm:grid-cols-2">
-        <label className="block">
-          <span className="mb-2 block text-sm">
-            氏名 <span className="text-[var(--color-cyan)]">*</span>
+    <form onSubmit={onSubmit} className="cf" noValidate>
+      <div className="cf-2">
+        <label className="cf-field">
+          <span className="cf-label">
+            氏名 <span className="req">*</span>
           </span>
-          <input
-            className={field}
-            value={f.name}
-            onChange={set("name")}
-            placeholder="山田 太郎"
-            autoComplete="name"
-          />
+          <input className={field} value={f.name} onChange={set("name")} placeholder="山田 太郎" autoComplete="name" />
         </label>
-        <label className="block">
-          <span className="mb-2 block text-sm">
-            メールアドレス <span className="text-[var(--color-cyan)]">*</span>
+        <label className="cf-field">
+          <span className="cf-label">
+            メールアドレス <span className="req">*</span>
           </span>
           <input
             className={field}
@@ -127,29 +119,18 @@ export default function ContactForm() {
         </label>
       </div>
 
-      <label className="block">
-        <span className="mb-2 block text-sm">
-          題名 <span className="text-[var(--color-cyan)]">*</span>
+      <label className="cf-field">
+        <span className="cf-label">
+          題名 <span className="req">*</span>
         </span>
-        <input
-          className={field}
-          value={f.subject}
-          onChange={set("subject")}
-          placeholder="お問合せの件名"
-        />
+        <input className={field} value={f.subject} onChange={set("subject")} placeholder="お問合せの件名" />
       </label>
 
-      <label className="block">
-        <span className="mb-2 block text-sm">
-          メッセージ本文{" "}
-          <span className="text-[var(--color-fg-muted)]">(任意)</span>
+      <label className="cf-field">
+        <span className="cf-label">
+          メッセージ本文 <span className="opt">(任意)</span>
         </span>
-        <textarea
-          className={`${field} min-h-40 resize-y`}
-          value={f.message}
-          onChange={set("message")}
-          placeholder="ご相談内容をご記入ください。"
-        />
+        <textarea className={`${field} cf-area`} value={f.message} onChange={set("message")} placeholder="ご相談内容をご記入ください。" />
       </label>
 
       {/* honeypot（人間には非表示） */}
@@ -159,36 +140,27 @@ export default function ContactForm() {
         autoComplete="off"
         checked={botcheck}
         onChange={(e) => setBotcheck(e.target.checked)}
-        className="hidden"
+        className="cf-hp"
         aria-hidden
       />
 
       {error && (
-        <div className="text-sm text-[var(--color-magenta)]">
+        <div className="cf-error" role="alert">
           {error}
           {status === "error" && (
-            <button
-              type="button"
-              onClick={mailtoFallback}
-              className="ml-2 underline hover:text-[var(--color-cyan)]"
-            >
+            <button type="button" onClick={mailtoFallback}>
               メールソフトで送る
             </button>
           )}
         </div>
       )}
 
-      <button
-        type="submit"
-        disabled={status === "sending"}
-        className="w-full rounded-full bg-[var(--color-fg)] px-8 py-4 text-sm font-semibold text-[#04060f] transition-all hover:shadow-[0_0_40px_-8px_var(--color-cyan)] active:scale-[0.98] disabled:opacity-60 sm:w-auto"
-      >
+      <button type="submit" disabled={status === "sending"} className="btn btn-primary btn-lg magnetic cf-submit">
         {status === "sending" ? "送信中…" : "この内容で送信する"}
+        <i className="arw">→</i>
       </button>
 
-      <p className="text-xs leading-6 text-[var(--color-fg-muted)]">
-        ※ 送信内容は {site.email} 宛に送信されます。
-      </p>
+      <p className="cf-note">※ 送信内容は {site.email} 宛に送信されます。</p>
     </form>
   );
 }

@@ -4,20 +4,11 @@
 // x / y＝横・縦にずらす割合、open＝区画の始めと終わりの変化の度合い、dim＝明るさ、zoom＝遠さ（末尾の m はスマホ用）
 import { Fragment, type CSSProperties } from "react";
 import HomeRuntime from "@/components/home/HomeRuntime";
-import { news, offices, pillars, services, site } from "@/lib/site";
+import { Cursor, Mark, ScreenDecor, SiteFooter, SiteHeader } from "@/components/chrome/Chrome";
+import { news, pillars, services, site } from "@/lib/site";
 
 // 文字が順番に出るときの遅れ（何番目か）
 const d = (n: number) => ({ "--d": n }) as CSSProperties;
-
-function Mark() {
-  return (
-    <svg viewBox="0 0 40 40" className="mark" aria-hidden="true">
-      <circle cx="20" cy="20" r="17" />
-      <path d="M11 29 L20 10 L29 29 M14.6 22 H25.4" />
-      <circle className="node" cx="20" cy="10" r="2.2" />
-    </svg>
-  );
-}
 
 // JavaScript が動かない環境では、読み込み中の幕を出さず、文字を最初から見せる
 const NOSCRIPT_CSS =
@@ -43,14 +34,7 @@ export default function Home() {
       <div id="gl-wrap" aria-hidden="true" />
       {/* ファーストビューの幕（3D を隠す暗い面。スクロールすると薄くなって 3D に替わる） */}
       <div id="hero-film" aria-hidden="true" />
-      <div className="guides" aria-hidden="true">
-        <div className="wrap">
-          <i /><i /><i /><i /><i /><i /><i />
-        </div>
-      </div>
-      <div className="frame" aria-hidden="true">
-        <i className="tl" /><i className="tr" /><i className="bl" /><i className="br" />
-      </div>
+      <ScreenDecor />
 
       {/* 読み込み中の画面 */}
       {/* 案内ロボット（手前の透明な描画面と吹き出し。中身は動きの司令役が作る） */}
@@ -73,23 +57,9 @@ export default function Home() {
         <style dangerouslySetInnerHTML={{ __html: NOSCRIPT_CSS }} />
       </noscript>
 
-      <div id="cursor" aria-hidden="true"><i className="dot" /><i className="ring" /></div>
+      <Cursor />
 
-      <header className="site-header">
-        <a href="#top" className="logo magnetic" data-link aria-label={`${site.name} トップへ`}>
-          <Mark />
-          <span className="jp">株式会社アヴァント</span>
-        </a>
-        <nav className="nav" aria-label="メインメニュー">
-          <a href="#top" data-link><small>HOME</small>ホーム</a>
-          <a href="/services/"><small>SERVICES</small>サービス</a>
-          <a href="/about/"><small>ABOUT</small>会社案内</a>
-          <a href="/news/"><small>NEWS</small>お知らせ</a>
-          <a href="/access/"><small>ACCESS</small>アクセス</a>
-        </nav>
-        <a href="/contact/" className="btn btn-ghost btn-sm magnetic">お問合せ</a>
-        <button className="menu-btn" aria-label="メニュー" data-menu><i /><i /></button>
-      </header>
+      <SiteHeader current="home" />
 
       <div className="hud hud-left" aria-hidden="true">
         <span className="hud-no" data-sec-no>01</span><span className="hud-sep">/ 11</span>
@@ -341,37 +311,7 @@ export default function Home() {
         </section>
       </main>
 
-      <footer className="site-footer" id="footer">
-        <div className="wrap">
-          <div className="f-top">
-            <div>
-              <a href="#top" className="logo" data-link aria-label={`${site.name} トップへ`}>
-                <Mark />
-                <span>AVANT</span>
-              </a>
-              <p className="f-tag">{site.tagline}</p>
-              <a className="f-mail" href={`mailto:${site.email}`}>{site.email}</a>
-            </div>
-            <div className="f-office">
-              {offices.map((o) => (
-                <Fragment key={o.name}>
-                  <p className="f-h">{o.name}</p>
-                  <p>〒{o.zip} {o.address}</p>
-                </Fragment>
-              ))}
-            </div>
-            <nav className="f-nav" aria-label="フッターメニュー">
-              <a href="#top" data-link>Home</a>
-              <a href="/services/">Services</a>
-              <a href="/about/">About</a>
-              <a href="/news/">News</a>
-              <a href="/access/">Access</a>
-              <a href="/contact/">Contact</a>
-            </nav>
-          </div>
-          <p className="copy">© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
-        </div>
-      </footer>
+      <SiteFooter current="home" />
 
       <HomeRuntime />
     </>

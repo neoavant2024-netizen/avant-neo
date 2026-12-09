@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import PageHeader from "@/components/PageHeader";
-import Reveal from "@/components/Reveal";
+import { ContactCta, PageHero, PageShell, d } from "@/components/site/PageParts";
 import { news, site } from "@/lib/site";
+import { Phrase } from "@/lib/phrase";
 
 export const metadata: Metadata = {
   title: "お知らせ",
@@ -11,34 +10,29 @@ export const metadata: Metadata = {
 
 export default function NewsPage() {
   return (
-    <>
-      <PageHeader eyebrow="NEWS" title="お知らせ" />
+    <PageShell current="news" robot="news">
+      <PageHero en="NEWS" title={["お知らせ"]} crumbs={[{ label: "NEWS" }]} />
 
-      <section className="mx-auto max-w-5xl px-5 py-20 sm:px-8 sm:py-28">
-        <ul className="space-y-px">
-          {news.map((item, i) => (
-            <Reveal as="li" key={item.slug} delay={i * 0.06}>
-              <Link
-                href={`/news/${item.slug}`}
-                className="group flex flex-col gap-2 border-t border-[var(--color-border)] py-7 transition-colors last:border-b hover:bg-[var(--color-bg-soft)] sm:flex-row sm:items-center sm:gap-8 sm:px-4"
-              >
-                <time className="font-mono text-sm text-[var(--color-fg-muted)] sm:w-32">
-                  {item.date}
-                </time>
-                <span className="w-fit rounded-full border border-[var(--color-border)] px-3 py-0.5 text-xs text-[var(--color-fg-muted)]">
-                  {item.category}
-                </span>
-                <span className="flex-1 text-[15px] transition-colors group-hover:text-[var(--color-cyan)]">
-                  {item.title}
-                </span>
-                <span className="hidden text-[var(--color-fg-muted)] transition-all group-hover:translate-x-1 group-hover:text-[var(--color-cyan)] sm:block">
-                  →
-                </span>
-              </Link>
-            </Reveal>
-          ))}
-        </ul>
+      <section className="sec news-sec" data-name="ARCHIVE">
+        <div className="wrap">
+          <ul className="news-list">
+            {news.map((n, i) => (
+              <li key={n.slug} data-reveal style={d(i)}>
+                <a href={`/news/${n.slug}/`}>
+                  <time dateTime={n.date}>{n.date}</time>
+                  <span className="cat">{n.category}</span>
+                  <span className="ttl">
+                    <Phrase text={n.title} />
+                  </span>
+                  <i>→</i>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
-    </>
+
+      <ContactCta />
+    </PageShell>
   );
 }

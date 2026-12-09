@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
-import PageHeader from "@/components/PageHeader";
-import Reveal from "@/components/Reveal";
-import VantaBackground from "@/components/VantaBackground";
+import { ContactCta, PageHero, PageShell, SecHead, d } from "@/components/site/PageParts";
 import { site, banks, offices } from "@/lib/site";
+import { Phrase } from "@/lib/phrase";
 
 export const metadata: Metadata = {
   title: "会社案内",
@@ -18,127 +17,98 @@ const businesses = [
   "海外インバウンド・アウトバウンドマーケティング",
 ];
 
-const profile: { label: string; value: string }[] = [
+const profile: { label: string; value: string; href?: string }[] = [
   { label: "社名", value: site.name },
   { label: "代表者", value: `代表取締役　${site.ceo}` },
   { label: "設立", value: site.established },
   { label: "資本金", value: site.capital },
-  {
-    label: "本社所在地",
-    value: `〒${offices[0].zip}　${offices[0].address}`,
-  },
-  {
-    label: "宇都宮拠点",
-    value: `〒${offices[1].zip}　${offices[1].address}`,
-  },
+  { label: "本社所在地", value: `〒${offices[0].zip}　${offices[0].address}` },
+  { label: "宇都宮拠点", value: `〒${offices[1].zip}　${offices[1].address}` },
   { label: "取引金融機関", value: banks.join("／") },
-  { label: "メール", value: site.email },
+  { label: "メール", value: site.email, href: `mailto:${site.email}` },
 ];
 
 export default function AboutPage() {
   return (
-    <>
-      <PageHeader
-        eyebrow="ABOUT"
-        title="知性を実装する会社"
+    <PageShell current="about" robot="about">
+      <PageHero
+        en="ABOUT"
+        title={["知性を実装する会社"]}
         lead="私たちは、AIという新たな知性を業務プロセスに実装し、マーケティング戦略を最適化するテクノロジー・イノベーション・カンパニーです。"
-        largeLead
+        crumbs={[{ label: "ABOUT" }]}
       />
 
-      {/* Vision (Vanta FOG 背景) */}
-      <section className="relative overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-bg-soft)]">
-        <VantaBackground
-          effect="fog"
-          className="pointer-events-none absolute inset-0 opacity-50"
-        />
-        <div className="pointer-events-none absolute inset-0 bg-[color-mix(in_srgb,var(--color-bg)_62%,transparent)]" />
-        <div className="relative mx-auto max-w-5xl px-5 py-28 sm:px-8 sm:py-36">
-          <Reveal>
-            <span className="eyebrow">VISION</span>
-          </Reveal>
-          <Reveal delay={0.08} y={20}>
-            <h2 className="mt-10 text-[clamp(1.55rem,3.3vw,2.5rem)] font-bold leading-[1.5] tracking-tight [word-break:keep-all]">
-              <span className="sm:whitespace-nowrap">
-                <span className="text-gradient-sweep glow-gradient">
-                  テクノロジー
+      {/* VISION（トップの「理念」と同じ、かぎ括弧の枠） */}
+      <section className="sec vision" data-name="VISION">
+        <span className="ghost" aria-hidden="true">
+          VISION
+        </span>
+        <div className="wrap">
+          <div className="rinen-box" data-reveal>
+            <p className="eyebrow center">VISION</p>
+            <h2 className="rinen-main sm">
+              {/* 読点を置かないので、行ごとに分けて 2 つの文を分ける */}
+              <span className="ln">
+                <span style={d(0)}>
+                  <b className="grad">テクノロジー</b>で<wbr />
+                  経営OSを<wbr />
+                  アップデートし
                 </span>
-                で<wbr />経営OSを<wbr />アップデートし
               </span>
-              {/* 読点を置かないので、スマホでもここで改行して 2 つの文を分ける */}
-              <br />
-              <span className="sm:whitespace-nowrap">
-                <span className="text-gradient-sweep glow-gradient">
-                  データとクリエイティブ
+              <span className="ln">
+                <span style={d(1)}>
+                  <b className="grad">データとクリエイティブ</b>で<wbr />
+                  顧客との絆を<wbr />
+                  デザインする
                 </span>
-                で<wbr />顧客との絆を<wbr />デザインする
               </span>
             </h2>
-          </Reveal>
-          <Reveal delay={0.16} y={20}>
-            <p className="mt-10 max-w-3xl text-xl leading-[1.9] text-[var(--color-fg-muted)] sm:text-2xl">
-              自らプレイヤーとして市場で得た
-              <span className="font-semibold text-[var(--color-fg)]">実践知</span>
-              を還元することで、机上の空論ではない、
-              <span className="font-semibold text-[var(--color-fg)]">
-                実効性のある戦略
-              </span>
-              を届けます。
+            <p className="body center fade" style={d(2)}>
+              自らプレイヤーとして市場で得た<strong>実践知</strong>を還元することで、机上の空論ではない、
+              <strong>実効性のある戦略</strong>を届けます。
             </p>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Profile table */}
-      <section className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-28">
-        <Reveal>
-          <h2 className="text-[clamp(1.6rem,3.4vw,2.4rem)] font-bold tracking-tight">
-            会社概要
-          </h2>
-        </Reveal>
-        <Reveal delay={0.08}>
-          <dl className="mt-12 divide-y divide-[var(--color-border)] border-y border-[var(--color-border)]">
-            {profile.map((row) => (
-              <div
-                key={row.label}
-                className="grid gap-2 py-5 sm:grid-cols-[200px_1fr] sm:gap-8"
-              >
-                <dt className="font-mono text-sm text-[var(--color-fg-muted)]">
-                  {row.label}
-                </dt>
-                <dd className="text-sm leading-7">{row.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </Reveal>
-      </section>
-
-      {/* Business */}
-      <section className="border-t border-[var(--color-border)] bg-[var(--color-bg-soft)]">
-        <div className="mx-auto max-w-7xl px-5 py-24 sm:px-8 sm:py-28">
-          <Reveal>
-            <p className="font-mono text-xs tracking-[0.3em] text-[var(--color-cyan)]">
-              BUSINESS
-            </p>
-            <h2 className="mt-5 text-[clamp(1.6rem,3.4vw,2.4rem)] font-bold tracking-tight">
-              事業内容
-            </h2>
-          </Reveal>
-          <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-border)] sm:grid-cols-2">
-            {businesses.map((b, i) => (
-              <Reveal
-                key={b}
-                delay={(i % 2) * 0.08}
-                className="flex items-center gap-4 bg-[var(--color-bg)] p-6 sm:p-8"
-              >
-                <span className="font-mono text-sm text-[var(--color-cyan)]">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <span className="text-sm font-medium">{b}</span>
-              </Reveal>
-            ))}
           </div>
         </div>
       </section>
-    </>
+
+      {/* 会社概要 */}
+      <section className="sec profile" data-name="PROFILE">
+        <div className="wrap">
+          <div className="side-grid">
+            <SecHead en="PROFILE">会社概要</SecHead>
+            <dl className="prof">
+              {profile.map((row, i) => (
+                <div className="prof-row" key={row.label} data-reveal style={d(i % 4)}>
+                  <dt>{row.label}</dt>
+                  <dd>{row.href ? <a href={row.href}>{row.value}</a> : row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      {/* 事業内容 */}
+      <section className="sec business" data-name="BUSINESS">
+        <span className="ghost" aria-hidden="true">
+          BUSINESS
+        </span>
+        <div className="wrap">
+          <SecHead en="BUSINESS">事業内容</SecHead>
+          <ol className="biz">
+            {businesses.map((b, i) => (
+              <li key={b} data-reveal style={d(i % 2)}>
+                <span className="biz-no">{String(i + 1).padStart(2, "0")}</span>
+                <span className="biz-t">
+                  <Phrase text={b} />
+                </span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <ContactCta />
+    </PageShell>
   );
 }
