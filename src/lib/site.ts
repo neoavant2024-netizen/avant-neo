@@ -36,7 +36,7 @@ export const offices = [
   {
     name: "東京拠点",
     zip: "121-0062",
-    address: "東京都足立区南花畑4丁目25-12 ジュピター兼六103",
+    address: "東京都足立区南花畑4丁目25-12",
     note: "",
     parking: "要問合せ",
   },
