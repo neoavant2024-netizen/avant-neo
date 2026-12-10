@@ -34,11 +34,11 @@ export const offices = [
     parking: "あり（要問合せ）",
   },
   {
-    name: "宇都宮拠点",
-    zip: "321-0954",
-    address: "栃木県宇都宮市元今泉5丁目13-14 Park East 3F",
+    name: "東京拠点",
+    zip: "121-0062",
+    address: "東京都足立区南花畑4丁目25-12 ジュピター兼六103",
     note: "",
-    parking: "あり（要問合せ）",
+    parking: "要問合せ",
   },
 ] as const;
 

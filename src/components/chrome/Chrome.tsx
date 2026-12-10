@@ -1,6 +1,7 @@
 // サイトの外まわり（ロゴ・ヘッダー・フッター・画面の飾り）
 // トップページとほかのページで同じものを使う。ロゴを差し替えるときは Mark だけを直す。
 import { Fragment } from "react";
+import { Addr } from "@/lib/address";
 import { offices, site } from "@/lib/site";
 
 export function Mark() {
@@ -82,7 +83,7 @@ export function SiteFooter({ current }: { current: PageKey }) {
               <Fragment key={o.name}>
                 <p className="f-h">{o.name}</p>
                 <p>
-                  〒{o.zip} {o.address}
+                  <Addr zip={o.zip} address={o.address} />
                 </p>
               </Fragment>
             ))}

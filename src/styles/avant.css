@@ -185,6 +185,8 @@ body.sys .sys-panel { opacity: 1; transform: none; pointer-events: auto; }
 /* 語の切れ目の印（<wbr>。lib/phrase.tsx が入れる）のある文章は、印の所でだけ改行する。印のない文章はふつうに折り返す
    iPhone の Safari は word-break: auto-phrase に対応しておらず、印がないと語の途中で改行するため */
 :is(p, li, dd, span, a, h1, h2, h3):has(> wbr) { word-break: keep-all; overflow-wrap: anywhere; }
+/* 住所のまとまり（src/lib/address.tsx）。まとまりの途中では改行しない */
+.nw { white-space: nowrap; }
 /* 段落と箇条書きは、語が 1 行に収まらないときだけ語の中で折り返す。
    text-wrap: pretty は使わない（Safari が最後の行を整えるときに、語の途中で改行してしまうため） */
 :is(p, li, dd):has(> wbr) { overflow-wrap: break-word; }

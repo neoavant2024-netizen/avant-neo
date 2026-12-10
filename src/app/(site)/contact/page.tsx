@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import ContactForm from "@/components/ContactForm";
 import { PageHero, PageShell, d } from "@/components/site/PageParts";
 import { site, offices } from "@/lib/site";
+import { Addr } from "@/lib/address";
 
 export const metadata: Metadata = {
   title: "お問合せ",
@@ -36,7 +37,7 @@ export default function ContactPage() {
                 {offices.map((o) => (
                   <li key={o.name}>
                     <b>{o.name}</b>
-                    〒{o.zip} {o.address}
+                    <Addr zip={o.zip} address={o.address} />
                   </li>
                 ))}
               </ul>

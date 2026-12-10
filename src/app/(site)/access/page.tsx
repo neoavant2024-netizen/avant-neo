@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
 import { ContactCta, PageHero, PageShell, SecHead, d } from "@/components/site/PageParts";
 import { offices, site } from "@/lib/site";
+import { Addr } from "@/lib/address";
 
 export const metadata: Metadata = {
   title: "アクセス",
-  description: `${site.name}の本社・宇都宮拠点へのアクセス情報。`,
+  description: `${site.name}の本社・東京拠点へのアクセス情報。`,
 };
 
 // 拠点ごとの英字（区画の名前・後ろの大きな英字）
-const EN = ["HEAD OFFICE", "UTSUNOMIYA"];
+const EN = ["HEAD OFFICE", "TOKYO"];
 
 export default function AccessPage() {
   return (
@@ -16,7 +17,7 @@ export default function AccessPage() {
       <PageHero
         en="ACCESS"
         title={["アクセス"]}
-        lead="栃木県宇都宮市に本社・拠点を構えています。お越しの際は事前にお問合せください。"
+        lead="栃木県宇都宮市に本社、東京都足立区に東京拠点を構えています。お越しの際は事前にお問合せください。"
         crumbs={[{ label: "ACCESS" }]}
       />
 
@@ -36,7 +37,7 @@ export default function AccessPage() {
                     <dd>
                       〒{o.zip}
                       <br />
-                      {o.address}
+                      <Addr address={o.address} />
                     </dd>
                   </div>
                   {o.note && (

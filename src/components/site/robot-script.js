@@ -32,7 +32,7 @@ export const PAGE_SCRIPTS = {
   access: {
     ACCESS: { x: 0.9, yaw: -0.25, acts: [["say", "本社と拠点をご案内します"], ["wave", 2.8]] },
     "HEAD OFFICE": { x: 0.93, yaw: -0.35, acts: [["say", "本社はこちらです"], ["point", 3]] },
-    UTSUNOMIYA: { x: 0.93, yaw: -0.35, acts: [["say", "宇都宮拠点はこちらです"], ["point", 3]] },
+    TOKYO: { x: 0.93, yaw: -0.35, acts: [["say", "東京拠点はこちらです"], ["point", 3]] },
     CONTACT,
   },
   contact: {

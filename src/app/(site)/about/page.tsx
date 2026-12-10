@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { ContactCta, PageHero, PageShell, SecHead, d } from "@/components/site/PageParts";
 import { site, banks, offices } from "@/lib/site";
 import { Phrase } from "@/lib/phrase";
+import { Addr } from "@/lib/address";
 
 export const metadata: Metadata = {
   title: "会社案内",
@@ -17,13 +19,13 @@ const businesses = [
   "海外インバウンド・アウトバウンドマーケティング",
 ];
 
-const profile: { label: string; value: string; href?: string }[] = [
+const profile: { label: string; value: ReactNode; href?: string }[] = [
   { label: "社名", value: site.name },
   { label: "代表者", value: `代表取締役　${site.ceo}` },
   { label: "設立", value: site.established },
   { label: "資本金", value: site.capital },
-  { label: "本社所在地", value: `〒${offices[0].zip}　${offices[0].address}` },
-  { label: "宇都宮拠点", value: `〒${offices[1].zip}　${offices[1].address}` },
+  { label: "本社所在地", value: <Addr zip={offices[0].zip} address={offices[0].address} gap="　" /> },
+  { label: offices[1].name, value: <Addr zip={offices[1].zip} address={offices[1].address} gap="　" /> },
   { label: "取引金融機関", value: banks.join("／") },
   { label: "メール", value: site.email, href: `mailto:${site.email}` },
 ];
