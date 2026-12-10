@@ -42,7 +42,7 @@ export const offices = [
   },
 ] as const;
 
-export const banks = ["みずほ銀行", "足利銀行", "栃木銀行", "鹿沼相互信用金庫"];
+export const banks = ["みずほ銀行", "足利銀行", "鹿沼相互信用金庫"];
 
 // 事業の3本柱
 export const pillars = [

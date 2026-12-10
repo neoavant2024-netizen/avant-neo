@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { ContactCta, PageHero, PageShell, SecHead, d } from "@/components/site/PageParts";
 import { site, banks, offices } from "@/lib/site";
 import { Phrase } from "@/lib/phrase";
@@ -26,7 +26,20 @@ const profile: { label: string; value: ReactNode; href?: string }[] = [
   { label: "資本金", value: site.capital },
   { label: "本社所在地", value: <Addr zip={offices[0].zip} address={offices[0].address} gap="　" /> },
   { label: offices[1].name, value: <Addr zip={offices[1].zip} address={offices[1].address} gap="　" /> },
-  { label: "取引金融機関", value: banks.join("／") },
+  {
+    label: "取引金融機関",
+    // 金融機関の名前の途中では改行しない（「／」の後ろでだけ改行する）
+    value: banks.map((b, i) => (
+      <Fragment key={b}>
+        {i > 0 && (
+          <>
+            ／<wbr />
+          </>
+        )}
+        <span className="nw">{b}</span>
+      </Fragment>
+    )),
+  },
   { label: "メール", value: site.email, href: `mailto:${site.email}` },
 ];
 
